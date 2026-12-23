@@ -1,0 +1,210 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import React, { useEffect, useState } from 'react';
+import { APIProvider } from '@vis.gl/react-google-maps';
+import { Pause, Play, RotateCcw, X } from 'lucide-react';
+import { DriverView } from './components/DriverView';
+import { ParentView } from './components/ParentView';
+import { SchoolView } from './components/SchoolView';
+import { StartSplash } from './components/StartSplash';
+import { TransportProvider, useTransport } from './context/TransportContext';
+import type { StakeholderRole } from './types/transport';
+
+const NAV_ITEMS: Array<{ id: StakeholderRole; label: string }> = [
+  { id: 'parents', label: 'Parents' },
+  { id: 'schools', label: 'Schools' },
+  { id: 'drivers', label: 'Driver' },
+];
+
+function shouldSkipIntro(): boolean {
+  if (typeof window === 'undefined') return false;
+  return new URLSearchParams(window.location.search).get('autostart') === '1';
+}
+
+const AppShell: React.FC = () => {
+  const {
+    role,
+    setRole,
+    simulationRunning,
+    setSimulationRunning,
+    toastMessage,
+    clearToast,
+    resetDemoData,
+  } = useTransport();
+
+  const [showIntro, setShowIntro] = useState<boolean>(() => !shouldSkipIntro());
+  const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
+
+  useEffect(() => {
+    const handleQuotaExceeded = () => setMapsQuotaExceeded(true);
+    window.addEventListener('gmp-quota-exceeded', handleQuotaExceeded);
+    return () => window.removeEventListener('gmp-quota-exceeded', handleQuotaExceeded);
+  }, []);
+
+  const handleEnterFromSplash = (initialRole: StakeholderRole) => {
+    setRole(initialRole);
+    setShowIntro(false);
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F3F7FD] text-[#0F2957]">
+      {mapsQuotaExceeded && (
+        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
+          <span>
+            Google Maps Platform quota reached. If you are the app owner, visit{' '}
+            <a
+              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline font-semibold text-amber-950 hover:text-amber-800"
+            >
+              maps developer site
+            </a>{' '}
+            for instructions to update your account.
+          </span>
+        </div>
+      )}
+      {showIntro && <StartSplash onEnter={handleEnterFromSplash} />}
+
+      {/* Strict 3-zone Top Bar */}
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-[#DCE7F7]">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+          <button
+            type="button"
+            onClick={() => setRole('parents')}
+            className="font-display text-lg font-bold tracking-tight text-[#1D4ED8] whitespace-nowrap shrink-0"
+          >
+            SafarSafe
+          </button>
+
+          <nav className="hidden md:flex items-center gap-8" aria-label="Primary stakeholder views">
+            {NAV_ITEMS.map((item) => {
+              const active = role === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setRole(item.id)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`py-1 text-sm font-medium whitespace-nowrap shrink-0 transition-colors border-b-2 ${
+                    active
+                      ? 'text-[#1D4ED8] border-[#1D4ED8]'
+                      : 'text-[#334E7B] border-transparent hover:text-[#0F2957]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          <button
+            type="button"
+            onClick={() => setSimulationRunning(!simulationRunning)}
+            aria-pressed={simulationRunning}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[38px] shadow-xs shadow-[#1D4ED8]/20"
+          >
+            {simulationRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+            {simulationRunning ? 'Pause Live' : 'Resume Live'}
+          </button>
+        </div>
+
+        <nav
+          className="md:hidden border-t border-[#E6EFFC] px-3 py-1.5 flex items-center justify-around bg-white"
+          aria-label="Mobile stakeholder views"
+        >
+          {NAV_ITEMS.map((item) => {
+            const active = role === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setRole(item.id)}
+                aria-current={active ? 'page' : undefined}
+                className={`px-4 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 ${
+                  active ? 'bg-[#EFF6FF] text-[#1D4ED8]' : 'text-[#334E7B]'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </nav>
+      </header>
+
+      <main className="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        {role === 'parents' && <ParentView />}
+        {role === 'schools' && <SchoolView />}
+        {role === 'drivers' && <DriverView />}
+      </main>
+
+      <footer className="border-t border-[#DCE7F7] bg-white mt-auto">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#5B7399]">
+          <span>SafarSafe · RFID & Biometrics, fuel-optimal routing, and Sickness / SOS / Accident alerts.</span>
+          <div className="flex items-center gap-4 self-start sm:self-center">
+            <button
+              type="button"
+              onClick={() => setShowIntro(true)}
+              className="inline-flex items-center gap-1.5 text-[#1D4ED8] hover:text-[#1E40AF] font-medium whitespace-nowrap"
+            >
+              <Play className="w-3 h-3" />
+              Replay intro
+            </button>
+            <button
+              type="button"
+              onClick={resetDemoData}
+              className="inline-flex items-center gap-1.5 text-[#334E7B] hover:text-[#0F2957] font-medium whitespace-nowrap"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Reset demo data
+            </button>
+          </div>
+        </div>
+      </footer>
+
+      {toastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`fixed top-28 sm:top-20 left-4 right-4 sm:left-auto sm:right-5 z-50 sm:max-w-sm rounded-xl border shadow-lg px-4 py-3 flex items-center justify-between gap-3 text-xs font-medium ${
+            toastMessage.tone === 'critical'
+              ? 'bg-red-950 text-white border-red-800'
+              : toastMessage.tone === 'warning'
+                ? 'bg-amber-950 text-amber-50 border-amber-800'
+                : toastMessage.tone === 'success'
+                  ? 'bg-[#0F2957] text-white border-[#1D4ED8]'
+                  : 'bg-[#1D4ED8] text-white border-[#1E40AF]'
+          }`}
+        >
+          <span>{toastMessage.text}</span>
+          <button type="button" onClick={clearToast} aria-label="Dismiss notification" className="opacity-75 hover:opacity-100">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default function App() {
+  const mapsApiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
+
+  const content = (
+    <TransportProvider>
+      <AppShell />
+    </TransportProvider>
+  );
+
+  if (!mapsApiKey) {
+    return content;
+  }
+
+  return (
+    <APIProvider apiKey={mapsApiKey} language="en" region="IN">
+      {content}
+    </APIProvider>
+  );
+}

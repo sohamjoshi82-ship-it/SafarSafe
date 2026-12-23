@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-brand: #1D4ED8;
+  --color-brand-hover: #1E40AF;
+  --color-brand-deep: #0F2957;
+  --color-surface: #FFFFFF;
+  --color-canvas: #F3F7FD;
+  --color-ink: #0F2957;
+  --color-ink-muted: #334E7B;
+  --color-ink-subtle: #5B7399;
+  --color-line: #DCE7F7;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-canvas);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes bus-bounce {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes wheel-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes road-dash {
+  from {
+    transform: translateX(0px);
+  }
+  to {
+    transform: translateX(-32px);
+  }
+}
+
+@keyframes cloud-drift {
+  from {
+    transform: translateX(-12%);
+  }
+  to {
+    transform: translateX(112%);
+  }
+}
+
+@keyframes puff-fade {
+  0% {
+    opacity: 0.7;
+    transform: translate(0, 0) scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-18px, -8px) scale(1.4);
+  }
+}
+
+.animate-bus-bounce {
+  animation: bus-bounce 0.55s ease-in-out infinite;
+}
+
+.animate-wheel-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wheel-spin 0.65s linear infinite;
+}
+
+.animate-road-dash {
+  animation: road-dash 0.9s linear infinite;
+}
+
+.animate-cloud-slow {
+  animation: cloud-drift 28s linear infinite;
+}
+
+.animate-cloud-mid {
+  animation: cloud-drift 20s linear infinite;
+}
+
+.animate-exhaust-puff {
+  animation: puff-fade 0.9s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
