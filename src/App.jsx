@@ -5,7 +5,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { APIProvider } from '@vis.gl/react-google-maps';
-import { Pause, Play, RotateCcw, X } from 'lucide-react';
+import { Pause, Play, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
 import { DriverView } from './components/DriverView';
 import { ParentView } from './components/ParentView';
 import { SchoolView } from './components/SchoolView';
@@ -29,6 +29,8 @@ const AppShell = () => {
     setRole,
     simulationRunning,
     setSimulationRunning,
+    soundEnabled,
+    toggleSound,
     toastMessage,
     clearToast,
     resetDemoData,
@@ -99,15 +101,31 @@ const AppShell = () => {
             })}
           </nav>
 
-          <button
-            type="button"
-            onClick={() => setSimulationRunning(!simulationRunning)}
-            aria-pressed={simulationRunning}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[38px] shadow-xs shadow-[#1D4ED8]/20"
-          >
-            {simulationRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-            {simulationRunning ? 'Pause Live' : 'Resume Live'}
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={toggleSound}
+              aria-pressed={soundEnabled}
+              aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+              title={soundEnabled ? 'Sound alerts ON' : 'Sound alerts OFF'}
+              className={`inline-flex items-center justify-center w-[38px] h-[38px] rounded-lg border transition-colors ${
+                soundEnabled
+                  ? 'bg-[#EFF6FF] text-[#1D4ED8] border-[#C9DCF8] hover:bg-[#DBEAFE]'
+                  : 'bg-white text-[#5B7399] border-[#DCE7F7] hover:bg-[#F3F7FD]'
+              }`}
+            >
+              {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSimulationRunning(!simulationRunning)}
+              aria-pressed={simulationRunning}
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[38px] shadow-xs shadow-[#1D4ED8]/20"
+            >
+              {simulationRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+              {simulationRunning ? 'Pause Live' : 'Resume Live'}
+            </button>
+          </div>
         </div>
 
         <nav
@@ -167,7 +185,7 @@ const AppShell = () => {
         <div
           role="status"
           aria-live="polite"
-          className={`fixed top-28 sm:top-20 left-4 right-4 sm:left-auto sm:right-5 z-50 sm:max-w-sm rounded-xl border shadow-lg px-4 py-3 flex items-center justify-between gap-3 text-xs font-medium ${
+          className={`fixed bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 sm:max-w-sm rounded-xl border shadow-lg px-4 py-3 flex items-center justify-between gap-3 text-xs font-medium ${
             toastMessage.tone === 'critical'
               ? 'bg-red-950 text-white border-red-800'
               : toastMessage.tone === 'warning'

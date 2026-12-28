@@ -67,7 +67,7 @@ function orderActiveStopsForFuel(schoolStop, activeIntermediateStops) {
  * is skipped, remaining stops are re-ordered for minimal travel distance,
  * and fuel, cost, CO₂, and time savings are calculated deterministically.
  */
-export function optimizeRouteForAttendance(route, students) {
+export function optimizeRouteForAttendance(route, students, measuredRoadDistances = null) {
   const routeStudents = students.filter((s) => s.routeId === route.id);
   const schoolStop = route.stops.find((s) => s.isSchool) ?? route.stops[0];
 
@@ -95,9 +95,24 @@ export function optimizeRouteForAttendance(route, students) {
         : activePickups
       : originalStops;
 
-  const originalDistanceKm = computePathDistanceKm(originalStops);
-  const rawOptimizedDistanceKm = computePathDistanceKm(activeStops);
-  const optimizedDistanceKm = Math.min(originalDistanceKm, rawOptimizedDistanceKm);
+  const originalKey = `${route.id}:${originalStops.map((s) => s.id).join(',')}`;
+  const activeKey = `${route.id}:${activeStops.map((s) => s.id).join(',')}`;
+
+  const estOriginalDistanceKm = computePathDistanceKm(originalStops);
+  const estOptimizedDistanceKm = computePathDistanceKm(activeStops);
+
+  const measuredOriginal = measuredRoadDistances?.[originalKey];
+  const measuredOptimized = measuredRoadDistances?.[activeKey];
+  const usingRoadData =
+    typeof measuredOriginal === 'number' &&
+    measuredOriginal > 0 &&
+    typeof measuredOptimized === 'number' &&
+    measuredOptimized > 0;
+
+  const originalDistanceKm = usingRoadData ? Number(measuredOriginal.toFixed(2)) : estOriginalDistanceKm;
+  const rawOptimizedDistanceKm = usingRoadData ? Number(measuredOptimized.toFixed(2)) : estOptimizedDistanceKm;
+  const optimizedDistanceKm =
+    skippedStops.length === 0 ? originalDistanceKm : Math.min(originalDistanceKm, rawOptimizedDistanceKm);
   const distanceSavedKm = Number(Math.max(0, originalDistanceKm - optimizedDistanceKm).toFixed(2));
 
   const mileage = Math.max(1, route.mileageKmPerLitre);
@@ -166,15 +181,21 @@ export function optimizeRouteForAttendance(route, students) {
     };
   });
 
+  const originalLegs = buildSequenceLegs(originalStops);
+  const optimizedLegs = buildSequenceLegs(activeStops);
+
   return {
     routeId: route.id,
     originalStops,
     activeStops,
     skippedStops,
     stopMeta,
+    originalLegs,
+    optimizedLegs,
     originalDistanceKm,
     optimizedDistanceKm,
     distanceSavedKm,
+    distanceSource: usingRoadData ? 'google_roads' : 'estimated',
     fuelOriginalLitres,
     fuelOptimizedLitres,
     fuelSavedLitres,
@@ -184,6 +205,81 @@ export function optimizeRouteForAttendance(route, students) {
     efficiencyGainPercent,
     isOptimized: skippedStops.length > 0,
   };
+}
+
+/**
+ * Builds step-by-step road-adjusted leg distances for before/after comparison tables.
+ */
+export function buildSequenceLegs(stops) {
+  const legs = [];
+  for (let i = 0; i < stops.length - 1; i++) {
+    const km = Number((haversineDistanceKm(stops[i], stops[i + 1]) * URBAN_ROAD_TORTUOSITY_FACTOR).toFixed(2));
+    legs.push({
+      fromId: stops[i].id,
+      fromName: stops[i].isSchool ? 'DPS Campus' : stops[i].name,
+      toId: stops[i + 1].id,
+      toName: stops[i + 1].isSchool ? 'DPS Campus' : stops[i + 1].name,
+      km,
+    });
+  }
+  return legs;
+}
+
+/**
+ * Measures the polyline road distance (in km) from an array of {lat, lng} points.
+ */
+export function computePolylineDistanceKm(points) {
+  if (!Array.isArray(points) || points.length < 2) return 0;
+  let km = 0;
+  for (let i = 0; i < points.length - 1; i++) {
+    km += haversineDistanceKm(points[i], points[i + 1]);
+  }
+  return Number(km.toFixed(2));
+}
+
+/**
+ * Creates the initial escalation timeline for a newly dispatched safety alert.
+ */
+export function createInitialAlertTimeline({ type, reportedBy, locationLabel, timestamp }) {
+  const isCritical = type !== 'sickness';
+  return [
+    {
+      id: `tl-${Date.now()}-1`,
+      stage: 'reported',
+      label: type === 'sickness' ? 'Sickness Reported' : type === 'accident' ? 'Accident Triggered' : 'SOS Triggered',
+      detail: `Logged by ${reportedBy} near ${locationLabel}.`,
+      timestamp,
+      actor: reportedBy,
+    },
+    {
+      id: `tl-${Date.now()}-2`,
+      stage: 'notified',
+      label: 'Parents & Control Room Notified',
+      detail: isCritical
+        ? 'High-priority siren alert pushed to all parents on route and DPS dispatch desk.'
+        : 'Medical alert pushed to parent app and DPS school nurse desk.',
+      timestamp,
+      actor: 'SafarSafe Dispatch',
+    },
+  ];
+}
+
+/**
+ * Appends a new escalation / acknowledgement / resolution step cleanly.
+ */
+export function appendAlertTimelineStep(existingTimeline, { stage, label, detail, timestamp, actor }) {
+  const base = Array.isArray(existingTimeline) ? existingTimeline : [];
+  return [
+    ...base,
+    {
+      id: `tl-${Date.now()}-${base.length + 1}`,
+      stage,
+      label,
+      detail,
+      timestamp,
+      actor,
+    },
+  ];
 }
 
 /**

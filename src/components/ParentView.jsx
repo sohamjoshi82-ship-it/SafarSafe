@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   AlertTriangle,
-  CheckCircle2,
   Fingerprint,
   Fuel,
   HeartPulse,
@@ -14,6 +13,8 @@ import {
 } from 'lucide-react';
 import { useTransport } from '../context/TransportContext';
 import { computeEtaMinutes, formatINR } from '../utils/transportLogic';
+import { AlertTimeline } from './AlertTimeline';
+import { RouteComparisonCard } from './RouteComparisonCard';
 import { SchoolBusProgressBar } from './SchoolBusProgressBar';
 import { TransitMap } from './TransitMap';
 
@@ -132,53 +133,21 @@ export const ParentView = () => {
       </div>
 
       {activeRouteAlerts.length > 0 && (
-        <div className="space-y-2">
+        <div className="space-y-3">
           {activeRouteAlerts.map((al) => {
-            const isSick = al.type === 'sickness';
+            const isOwnChildAlert = al.studentId === activeChild.id;
+            const linkedStudent = isOwnChildAlert ? activeChild : null;
             return (
-              <div
+              <AlertTimeline
                 key={al.id}
-                className={`rounded-xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                  isSick
-                    ? 'bg-amber-50 border-amber-300 text-amber-950'
-                    : 'bg-red-50 border-red-300 text-red-950'
-                }`}
-              >
-                <div className="flex items-start gap-3">
-                  {isSick ? (
-                    <HeartPulse className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-                  ) : al.type === 'accident' ? (
-                    <AlertTriangle className="w-5 h-5 text-red-700 shrink-0 mt-0.5" />
-                  ) : (
-                    <Siren className="w-5 h-5 text-red-700 shrink-0 mt-0.5" />
-                  )}
-                  <div>
-                    <div className="text-sm font-bold">{al.title}</div>
-                    <div className="text-xs opacity-90 mt-0.5">{al.message}</div>
-                    <div className="text-[11px] opacity-75 mt-1 font-mono tabular-nums">
-                      {al.timestamp} · {al.locationLabel} · Reported by {al.reportedBy}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  {!al.acknowledgedByParent ? (
-                    <button
-                      type="button"
-                      onClick={() => acknowledgeAlert(al.id, true)}
-                      className={`px-3 py-1.5 text-xs font-semibold rounded-lg text-white whitespace-nowrap ${
-                        isSick ? 'bg-amber-700 hover:bg-amber-800' : 'bg-red-700 hover:bg-red-800'
-                      }`}
-                    >
-                      Acknowledge
-                    </button>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800">
-                      <CheckCircle2 className="w-4 h-4" />
-                      Acknowledged
-                    </span>
-                  )}
-                </div>
-              </div>
+                alert={al}
+                student={linkedStudent}
+                showMedicalDetails={isOwnChildAlert}
+                defaultExpanded={false}
+                compact
+                showActions={!al.acknowledgedByParent}
+                onAcknowledge={(id) => acknowledgeAlert(id, true)}
+              />
             );
           })}
         </div>
@@ -253,6 +222,12 @@ export const ParentView = () => {
               <div>
                 <div className="text-[#5B7399]">Biometric ID</div>
                 <div className="font-mono font-semibold text-[#0F2957] mt-0.5">{activeChild.biometricId}</div>
+              </div>
+              <div className="col-span-2 pt-2 border-t border-[#DCE7F7]">
+                <div className="text-[#5B7399]">
+                  Medical Note · <span className="font-mono text-[#1D4ED8] font-semibold">{activeChild.bloodGroup ?? 'O+'}</span>
+                </div>
+                <div className="text-[#0F2957] mt-0.5">{activeChild.medicalNotes ?? 'No known allergies.'}</div>
               </div>
             </div>
 
@@ -354,6 +329,8 @@ export const ParentView = () => {
           </div>
         </div>
       </div>
+
+      <RouteComparisonCard route={activeRoute} opt={opt} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white border border-[#DCE7F7] rounded-xl p-4 space-y-3">

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useTransport } from '../context/TransportContext';
 import { formatINR } from '../utils/transportLogic';
+import { ScanSimulatorModal } from './ScanSimulatorModal';
 import { SchoolBusProgressBar } from './SchoolBusProgressBar';
 
 const SCAN_METHODS = [
@@ -34,7 +35,6 @@ export const DriverView = () => {
     simulationRunning,
     selectedDriverRouteId,
     setSelectedDriverRouteId,
-    recordStudentScan,
     markStudentNotGoing,
     restoreStudentGoing,
     sendSafetyAlert,
@@ -46,6 +46,7 @@ export const DriverView = () => {
   const routeStudents = students.filter((s) => s.routeId === route.id);
 
   const [scanMethod, setScanMethod] = useState('RFID Card');
+  const [activeScan, setActiveScan] = useState(null); // { student, action }
   const [alertModal, setAlertModal] = useState(null);
   const [alertStudentId, setAlertStudentId] = useState(routeStudents[0]?.id ?? '');
   const [alertNote, setAlertNote] = useState('');
@@ -291,17 +292,17 @@ export const DriverView = () => {
                       <>
                         <button
                           type="button"
-                          onClick={() => recordStudentScan(stu.id, 'boarded', scanMethod)}
+                          onClick={() => setActiveScan({ student: stu, action: 'boarded' })}
                           className="px-3 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg"
                         >
-                          Board ({scanMethod.split(' ')[0]})
+                          Scan Board ({scanMethod.split(' ')[0]})
                         </button>
                         <button
                           type="button"
-                          onClick={() => recordStudentScan(stu.id, 'alighted', scanMethod)}
+                          onClick={() => setActiveScan({ student: stu, action: 'alighted' })}
                           className="px-3 py-2 text-xs font-semibold text-[#0F2957] bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#C9DCF8] rounded-lg"
                         >
-                          Exit
+                          Scan Exit
                         </button>
                         <button
                           type="button"
@@ -389,6 +390,16 @@ export const DriverView = () => {
             </div>
           </form>
         </div>
+      )}
+
+      {activeScan && (
+        <ScanSimulatorModal
+          student={activeScan.student}
+          route={route}
+          action={activeScan.action}
+          initialMethod={scanMethod}
+          onClose={() => setActiveScan(null)}
+        />
       )}
     </div>
   );

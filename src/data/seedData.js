@@ -287,6 +287,8 @@ export const INITIAL_STUDENTS = [
     lastScanTime: null,
     lastScanMethod: null,
     isParentChild: true,
+    bloodGroup: 'O+',
+    medicalNotes: 'Mild motion sickness on hilly stretches; carry water.',
   },
   {
     id: 'stu-ananya',
@@ -305,6 +307,8 @@ export const INITIAL_STUDENTS = [
     lastScanTime: '07:22 AM',
     lastScanMethod: 'Face Match',
     isParentChild: true,
+    bloodGroup: 'O+',
+    medicalNotes: 'Peanut allergy — no snacks shared on bus.',
   },
   {
     id: 'stu-rohan',
@@ -359,6 +363,8 @@ export const INITIAL_STUDENTS = [
     lastScanTime: null,
     lastScanMethod: null,
     isParentChild: false,
+    bloodGroup: 'A+',
+    medicalNotes: 'Asthma inhaler kept in front pocket of school bag.',
   },
   {
     id: 'stu-kabir',
@@ -593,6 +599,33 @@ export const INITIAL_ALERTS = [
     reportedBy: 'Amit Mehta (Parent)',
     timestamp: '06:35 AM',
     status: 'acknowledged',
+    escalationLevel: 2,
     acknowledgedByParent: true,
+    escalationTimeline: [
+      {
+        id: 'tl-init-1',
+        stage: 'reported',
+        label: 'Sickness Notice Submitted',
+        detail: 'Amit Mehta reported mild fever before morning pickup.',
+        timestamp: '06:35 AM',
+        actor: 'Amit Mehta (Parent)',
+      },
+      {
+        id: 'tl-init-2',
+        stage: 'notified',
+        label: 'Route Auto-Optimized & Control Room Notified',
+        detail: 'Bus R-04 automatically skipped Pancard Club Loop to save fuel; DPS nurse desk informed.',
+        timestamp: '06:35 AM',
+        actor: 'SafarSafe Dispatch',
+      },
+      {
+        id: 'tl-init-3',
+        stage: 'acknowledged',
+        label: 'Acknowledged by Parent & School',
+        detail: 'Pickup skip confirmed and medical note logged for attendance desk.',
+        timestamp: '06:39 AM',
+        actor: 'Amit Mehta (Parent)',
+      },
+    ],
   },
 ];

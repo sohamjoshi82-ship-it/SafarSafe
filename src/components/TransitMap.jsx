@@ -8,7 +8,7 @@ import {
 } from '@vis.gl/react-google-maps';
 import { AlertTriangle, Crosshair, HeartPulse, Navigation, Siren } from 'lucide-react';
 import { useTransport } from '../context/TransportContext';
-import { interpolateLatLng } from '../utils/transportLogic';
+import { computePolylineDistanceKm, interpolateLatLng } from '../utils/transportLogic';
 import { SchoolBusIcon } from './SchoolBusProgressBar';
 
 const DEFAULT_CENTER = { lat: 18.554, lng: 73.792 };
@@ -369,7 +369,7 @@ export const TransitMap = ({
   heightClass = 'h-[380px] sm:h-[430px]',
   alerts = [],
 }) => {
-  const { simulationRunning, optimizations } = useTransport();
+  const { simulationRunning, optimizations, reportMeasuredRoadDistances } = useTransport();
   const [selectedStop, setSelectedStop] = useState(null);
   const [resolvedPaths, setResolvedPaths] = useState({});
 
@@ -378,9 +378,20 @@ export const TransitMap = ({
 
   const mapsApiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
-  const handlePathsLoaded = useCallback((updates) => {
-    setResolvedPaths((prev) => ({ ...prev, ...updates }));
-  }, []);
+  const handlePathsLoaded = useCallback(
+    (updates) => {
+      setResolvedPaths((prev) => ({ ...prev, ...updates }));
+      const distanceUpdates = {};
+      for (const [key, path] of Object.entries(updates)) {
+        const km = computePolylineDistanceKm(path);
+        if (km > 0) distanceUpdates[key] = km;
+      }
+      if (Object.keys(distanceUpdates).length > 0) {
+        reportMeasuredRoadDistances(distanceUpdates);
+      }
+    },
+    [reportMeasuredRoadDistances]
+  );
 
   const visibleRoutes = useMemo(
     () => (showAllRoutes ? routes : routes.filter((r) => r.id === activeRouteId)),

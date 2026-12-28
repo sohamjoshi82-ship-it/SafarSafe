@@ -1,12 +1,8 @@
 import React, { useState } from 'react';
 import {
-  AlertTriangle,
-  CheckCircle2,
   Fingerprint,
   Fuel,
-  HeartPulse,
   RotateCcw,
-  Siren,
   UserX,
 } from 'lucide-react';
 import { useTransport } from '../context/TransportContext';
@@ -15,6 +11,9 @@ import {
   formatINR,
   summarizeActiveAlerts,
 } from '../utils/transportLogic';
+import { AlertTimeline } from './AlertTimeline';
+import { RouteComparisonCard } from './RouteComparisonCard';
+import { ScanSimulatorModal } from './ScanSimulatorModal';
 import { SchoolBusProgressBar } from './SchoolBusProgressBar';
 import { TransitMap } from './TransitMap';
 
@@ -26,10 +25,10 @@ export const SchoolView = () => {
     alerts,
     optimizations,
     simulationRunning,
-    recordStudentScan,
     markStudentNotGoing,
     restoreStudentGoing,
     sendSafetyAlert,
+    escalateAlert,
     acknowledgeAlert,
     resolveAlert,
   } = useTransport();
@@ -41,6 +40,7 @@ export const SchoolView = () => {
   const [dispatchRouteId, setDispatchRouteId] = useState(routes[0]?.id ?? 'r-04');
   const [dispatchMessage, setDispatchMessage] = useState('');
   const [quickMethod, setQuickMethod] = useState('Fingerprint');
+  const [activeScan, setActiveScan] = useState(null); // { student, route }
 
   const attSummary = calculateAttendanceSummary(students);
   const alertSummary = summarizeActiveAlerts(alerts);
@@ -155,6 +155,35 @@ export const SchoolView = () => {
             />
           </div>
 
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#334E7B]">Select route to inspect before vs. after savings</span>
+              <div className="inline-flex bg-[#EBF2FC] p-1 rounded-lg border border-[#DCE7F7]">
+                {routes.map((r) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => setSelectedMapRouteId(r.id)}
+                    className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors ${
+                      selectedMapRouteId === r.id
+                        ? 'bg-white text-[#1D4ED8] shadow-xs'
+                        : 'text-[#334E7B] hover:text-[#0F2957]'
+                    }`}
+                  >
+                    {r.code}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {(() => {
+              const selectedRoute = routes.find((r) => r.id === selectedMapRouteId) ?? routes[0];
+              const selectedOpt = optimizations[selectedRoute.id];
+              return selectedRoute && selectedOpt ? (
+                <RouteComparisonCard route={selectedRoute} opt={selectedOpt} />
+              ) : null;
+            })()}
+          </div>
+
           <div className="bg-white border border-[#DCE7F7] rounded-xl overflow-hidden">
             <div className="p-4 border-b border-[#EBF2FC] flex items-center justify-between">
               <h2 className="text-base font-semibold text-[#0F2957]">Fuel Optimization Breakdown by Route</h2>
@@ -264,7 +293,7 @@ export const SchoolView = () => {
                             <div className="inline-flex items-center gap-1.5">
                               <button
                                 type="button"
-                                onClick={() => recordStudentScan(stu.id, 'boarded', quickMethod)}
+                                onClick={() => setActiveScan({ student: stu, route })}
                                 className="px-2.5 py-1 rounded bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-semibold"
                               >
                                 Scan In
@@ -325,20 +354,24 @@ export const SchoolView = () => {
             <h2 className="text-base font-semibold text-[#0F2957] mb-3">Dispatch Alert to Parents</h2>
             <form onSubmit={handleDispatch} className="space-y-3">
               <div className="grid grid-cols-3 gap-1.5">
-                {['sickness', 'sos', 'accident'].map((t) => (
+                {[
+                  { id: 'sickness', label: 'Sickness' },
+                  { id: 'sos', label: 'SOS' },
+                  { id: 'accident', label: 'Accident' },
+                ].map((t) => (
                   <button
-                    key={t}
+                    key={t.id}
                     type="button"
-                    onClick={() => setDispatchType(t)}
-                    className={`py-2 rounded-lg text-xs font-semibold capitalize border ${
-                      dispatchType === t
-                        ? t === 'sickness'
+                    onClick={() => setDispatchType(t.id)}
+                    className={`py-2 rounded-lg text-xs font-semibold border ${
+                      dispatchType === t.id
+                        ? t.id === 'sickness'
                           ? 'bg-amber-600 text-white border-amber-700'
                           : 'bg-red-600 text-white border-red-700'
                         : 'bg-[#F6F9FE] text-[#334E7B] border-[#DCE7F7]'
                     }`}
                   >
-                    {t}
+                    {t.label}
                   </button>
                 ))}
               </div>
@@ -376,18 +409,23 @@ export const SchoolView = () => {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-semibold text-[#0F2957]">Safety Alert History & Response</h2>
               <div className="flex gap-1.5">
-                {['all', 'sickness', 'sos', 'accident'].map((f) => (
+                {[
+                  { id: 'all', label: 'All' },
+                  { id: 'sickness', label: 'Sickness' },
+                  { id: 'sos', label: 'SOS' },
+                  { id: 'accident', label: 'Accident' },
+                ].map((f) => (
                   <button
-                    key={f}
+                    key={f.id}
                     type="button"
-                    onClick={() => setAlertFilter(f)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-semibold capitalize border ${
-                      alertFilter === f
+                    onClick={() => setAlertFilter(f.id)}
+                    className={`px-2.5 py-1 rounded-md text-xs font-semibold border ${
+                      alertFilter === f.id
                         ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
                         : 'bg-[#F6F9FE] text-[#334E7B] border-[#DCE7F7]'
                     }`}
                   >
-                    {f}
+                    {f.label}
                   </button>
                 ))}
               </div>
@@ -396,65 +434,45 @@ export const SchoolView = () => {
             {filteredAlerts.length === 0 ? (
               <p className="text-xs text-[#5B7399] py-8 text-center">No alerts in this category.</p>
             ) : (
-              <div className="space-y-3">
-                {filteredAlerts.map((al) => (
-                  <div
-                    key={al.id}
-                    className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                      al.status === 'resolved'
-                        ? 'bg-slate-50 border-slate-200 opacity-75'
-                        : al.type === 'sickness'
-                          ? 'bg-amber-50/70 border-amber-200'
-                          : 'bg-red-50/70 border-red-200'
-                    }`}
-                  >
-                    <div className="flex items-start gap-2.5">
-                      {al.type === 'sickness' ? (
-                        <HeartPulse className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-                      ) : al.type === 'accident' ? (
-                        <AlertTriangle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
-                      ) : (
-                        <Siren className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
-                      )}
-                      <div className="text-xs">
-                        <div className="font-bold text-[#0F2957]">{al.title}</div>
-                        <div className="text-[#334E7B] mt-0.5">{al.message}</div>
-                        <div className="text-[11px] text-[#5B7399] font-mono mt-1 tabular-nums">
-                          {al.timestamp} · {al.locationLabel} · Status: {al.status}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      {al.status === 'active' && (
-                        <button
-                          type="button"
-                          onClick={() => acknowledgeAlert(al.id)}
-                          className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#C9DCF8] bg-white text-[#0F2957] hover:bg-[#EFF6FF]"
-                        >
-                          Acknowledge
-                        </button>
-                      )}
-                      {al.status !== 'resolved' ? (
-                        <button
-                          type="button"
-                          onClick={() => resolveAlert(al.id, 'Verified safe by School Control Room.')}
-                          className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white"
-                        >
-                          Mark Resolved
-                        </button>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
-                          <CheckCircle2 className="w-4 h-4" />
-                          Resolved
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                ))}
+              <div className="space-y-4">
+                {filteredAlerts.map((al) => {
+                  const linkedStudent = al.studentId
+                    ? students.find((s) => s.id === al.studentId) ?? null
+                    : null;
+                  return (
+                    <AlertTimeline
+                      key={al.id}
+                      alert={al}
+                      student={linkedStudent}
+                      showActions
+                      onAcknowledge={(id) => acknowledgeAlert(id, false)}
+                      onEscalate={(id) =>
+                        escalateAlert(
+                          id,
+                          al.type === 'sickness'
+                            ? 'Escalated to DPS medical room & parent pickup standby.'
+                            : 'Escalated to Transport Head & local emergency desk.',
+                          'School Control Room'
+                        )
+                      }
+                      onResolve={(id) => resolveAlert(id, 'Verified safe by School Control Room.')}
+                    />
+                  );
+                })}
               </div>
             )}
           </div>
         </div>
+      )}
+
+      {activeScan && (
+        <ScanSimulatorModal
+          student={activeScan.student}
+          route={activeScan.route}
+          action="boarded"
+          initialMethod={quickMethod}
+          onClose={() => setActiveScan(null)}
+        />
       )}
     </div>
   );

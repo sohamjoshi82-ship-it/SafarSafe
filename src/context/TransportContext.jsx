@@ -6,9 +6,15 @@ import {
   INITIAL_ROUTES,
   INITIAL_STUDENTS,
 } from '../data/seedData';
-import { interpolateLatLng, optimizeRouteForAttendance } from '../utils/transportLogic';
+import {
+  appendAlertTimelineStep,
+  createInitialAlertTimeline,
+  interpolateLatLng,
+  optimizeRouteForAttendance,
+} from '../utils/transportLogic';
+import { playAlertSound, playResolvedSound, playScanSuccessSound } from '../utils/soundEffects';
 
-const STORAGE_KEY = 'safarsafe_core_v2';
+const STORAGE_KEY = 'safarsafe_core_v3';
 
 function getCurrentTimeLabel() {
   return new Date()
@@ -27,21 +33,68 @@ function getDefaults() {
     drivers: INITIAL_DRIVERS,
     attendanceEvents: INITIAL_ATTENDANCE_EVENTS,
     alerts: INITIAL_ALERTS,
+    soundEnabled: true,
   };
+}
+
+function enrichStudentMedicalDefaults(students) {
+  const defaultById = Object.fromEntries(INITIAL_STUDENTS.map((s) => [s.id, s]));
+  return students.map((stu) => {
+    const seed = defaultById[stu.id];
+    return {
+      ...stu,
+      bloodGroup: stu.bloodGroup || seed?.bloodGroup || 'Not recorded',
+      medicalNotes: stu.medicalNotes || seed?.medicalNotes || 'No known allergies or medical flags.',
+    };
+  });
+}
+
+function enrichAlertTimelineDefaults(alerts) {
+  const defaultById = Object.fromEntries(INITIAL_ALERTS.map((a) => [a.id, a]));
+  return alerts.map((al) => {
+    if (Array.isArray(al.escalationTimeline) && al.escalationTimeline.length > 0) {
+      return {
+        ...al,
+        escalationLevel: al.escalationLevel ?? (al.status === 'resolved' ? 3 : al.status === 'acknowledged' ? 2 : 1),
+      };
+    }
+    const seed = defaultById[al.id];
+    if (seed?.escalationTimeline) {
+      return {
+        ...al,
+        escalationLevel: seed.escalationLevel ?? 2,
+        escalationTimeline: seed.escalationTimeline,
+      };
+    }
+    return {
+      ...al,
+      escalationLevel: al.status === 'resolved' ? 3 : al.status === 'acknowledged' ? 2 : 1,
+      escalationTimeline: createInitialAlertTimeline({
+        type: al.type,
+        reportedBy: al.reportedBy,
+        locationLabel: al.locationLabel,
+        timestamp: al.timestamp,
+      }),
+    };
+  });
 }
 
 function loadInitialState() {
   const defaults = getDefaults();
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem('safarsafe_core_v2');
     if (!raw) return defaults;
     const parsed = JSON.parse(raw);
     return {
       routes: Array.isArray(parsed.routes) && parsed.routes.length > 0 ? parsed.routes : defaults.routes,
-      students: Array.isArray(parsed.students) && parsed.students.length > 0 ? parsed.students : defaults.students,
+      students:
+        Array.isArray(parsed.students) && parsed.students.length > 0
+          ? enrichStudentMedicalDefaults(parsed.students)
+          : defaults.students,
       drivers: Array.isArray(parsed.drivers) && parsed.drivers.length > 0 ? parsed.drivers : defaults.drivers,
       attendanceEvents: Array.isArray(parsed.attendanceEvents) ? parsed.attendanceEvents : defaults.attendanceEvents,
-      alerts: Array.isArray(parsed.alerts) ? parsed.alerts : defaults.alerts,
+      alerts: Array.isArray(parsed.alerts) ? enrichAlertTimelineDefaults(parsed.alerts) : defaults.alerts,
+      soundEnabled: typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true,
     };
   } catch {
     return defaults;
@@ -56,9 +109,12 @@ export const TransportProvider = ({ children }) => {
   const [simulationRunning, setSimulationRunning] = useState(true);
   const [selectedChildId, setSelectedChildId] = useState('stu-aarav');
   const [selectedDriverRouteId, setSelectedDriverRouteId] = useState('r-04');
+  const [measuredRoadDistances, setMeasuredRoadDistances] = useState({});
   const [toastMessage, setToastMessage] = useState(null);
 
   const toastTimerRef = useRef(null);
+  const soundEnabledRef = useRef(state.soundEnabled);
+  soundEnabledRef.current = state.soundEnabled;
 
   const showToast = useCallback((text, tone = 'info') => {
     setToastMessage({ text, tone });
@@ -72,6 +128,25 @@ export const TransportProvider = ({ children }) => {
 
   const clearToast = useCallback(() => setToastMessage(null), []);
 
+  const toggleSound = useCallback(() => {
+    setState((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }));
+  }, []);
+
+  const reportMeasuredRoadDistances = useCallback((updates) => {
+    if (!updates || typeof updates !== 'object') return;
+    setMeasuredRoadDistances((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const [key, km] of Object.entries(updates)) {
+        if (typeof km === 'number' && km > 0 && next[key] !== km) {
+          next[key] = km;
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, []);
+
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -83,10 +158,10 @@ export const TransportProvider = ({ children }) => {
   const optimizations = useMemo(() => {
     const map = {};
     for (const route of state.routes) {
-      map[route.id] = optimizeRouteForAttendance(route, state.students);
+      map[route.id] = optimizeRouteForAttendance(route, state.students, measuredRoadDistances);
     }
     return map;
-  }, [state.routes, state.students]);
+  }, [state.routes, state.students, measuredRoadDistances]);
 
   useEffect(() => {
     if (!simulationRunning) return;
@@ -105,7 +180,7 @@ export const TransportProvider = ({ children }) => {
   }, [simulationRunning]);
 
   const recordStudentScan = useCallback(
-    (studentId, action, method) => {
+    (studentId, action, method, options = {}) => {
       const ts = getCurrentTimeLabel();
       setState((prev) => {
         const student = prev.students.find((s) => s.id === studentId);
@@ -143,6 +218,9 @@ export const TransportProvider = ({ children }) => {
           ].slice(0, 50),
         };
       });
+      if (!options.silentSound) {
+        playScanSuccessSound(soundEnabledRef.current);
+      }
       showToast(`Verified ${action} via ${method}. Synced to parents & schools.`, 'success');
     },
     [showToast]
@@ -165,7 +243,7 @@ export const TransportProvider = ({ children }) => {
             : s
         );
 
-        const nextOpt = optimizeRouteForAttendance(route, nextStudents);
+        const nextOpt = optimizeRouteForAttendance(route, nextStudents, measuredRoadDistances);
         const stop = route.stops.find((st) => st.id === student.stopId);
         const stopSkipped = nextOpt.skippedStops.some((st) => st.id === student.stopId);
 
@@ -195,7 +273,7 @@ export const TransportProvider = ({ children }) => {
 
       showToast(toastText, 'info');
     },
-    [showToast]
+    [measuredRoadDistances, showToast]
   );
 
   const restoreStudentGoing = useCallback(
@@ -245,9 +323,10 @@ export const TransportProvider = ({ children }) => {
       setState((prev) => {
         const route = prev.routes.find((r) => r.id === payload.routeId);
         if (!route) return prev;
-        const opt = optimizeRouteForAttendance(route, prev.students);
+        const opt = optimizeRouteForAttendance(route, prev.students, measuredRoadDistances);
         const geo = interpolateLatLng(opt.activeStops.length >= 2 ? opt.activeStops : route.stops, route.progress);
         const student = payload.studentId ? prev.students.find((s) => s.id === payload.studentId) : undefined;
+        const locationLabel = payload.locationLabel || `${geo.lat.toFixed(4)}°N, ${geo.lng.toFixed(4)}°E`;
 
         const titleByType = {
           sickness: student
@@ -267,14 +346,21 @@ export const TransportProvider = ({ children }) => {
           studentName: student?.name,
           title: titleByType[payload.type],
           message: payload.message,
-          locationLabel: payload.locationLabel || `${geo.lat.toFixed(4)}°N, ${geo.lng.toFixed(4)}°E`,
+          locationLabel,
           lat: geo.lat,
           lng: geo.lng,
           severity: payload.type === 'sickness' ? 'warning' : 'critical',
           reportedBy: payload.reportedBy,
           timestamp: ts,
           status: 'active',
+          escalationLevel: 1,
           acknowledgedByParent: false,
+          escalationTimeline: createInitialAlertTimeline({
+            type: payload.type,
+            reportedBy: payload.reportedBy,
+            locationLabel,
+            timestamp: ts,
+          }),
         };
 
         return {
@@ -287,20 +373,62 @@ export const TransportProvider = ({ children }) => {
         };
       });
 
+      playAlertSound(payload.type, soundEnabledRef.current);
+
       const tone = payload.type === 'sickness' ? 'warning' : 'critical';
       const label =
         payload.type === 'sickness'
-          ? 'Sickness alert sent to parents & school.'
+          ? 'Sickness alert sent to parents & school nurse.'
           : payload.type === 'accident'
             ? 'Accident alert broadcast to all parents on route.'
             : 'SOS emergency dispatched to parents & control room.';
       showToast(label, tone);
+    },
+    [measuredRoadDistances, showToast]
+  );
+
+  const escalateAlert = useCallback(
+    (alertId, note, actor = 'School Control Room') => {
+      const ts = getCurrentTimeLabel();
+      let alertType = 'sos';
+      setState((prev) => ({
+        ...prev,
+        alerts: prev.alerts.map((a) => {
+          if (a.id !== alertId) return a;
+          alertType = a.type;
+          const nextLevel = Math.min(4, (a.escalationLevel ?? 1) + 1);
+          const stageLabel =
+            a.type === 'sickness'
+              ? nextLevel >= 3
+                ? 'Clinic & Parent Pickup Escalated'
+                : 'School Nurse & Coordinator Escalated'
+              : nextLevel >= 3
+                ? 'Emergency Services & Principal Escalated'
+                : 'Transport Head Escalated';
+          return {
+            ...a,
+            severity: 'critical',
+            escalationLevel: nextLevel,
+            status: a.status === 'resolved' ? 'acknowledged' : a.status,
+            escalationTimeline: appendAlertTimelineStep(a.escalationTimeline, {
+              stage: 'escalated',
+              label: stageLabel,
+              detail: note || `Escalated to level ${nextLevel} response with live GPS pin shared.`,
+              timestamp: ts,
+              actor,
+            }),
+          };
+        }),
+      }));
+      playAlertSound(alertType, soundEnabledRef.current);
+      showToast('Alert escalated with updated timeline & notification chime.', 'warning');
     },
     [showToast]
   );
 
   const acknowledgeAlert = useCallback(
     (alertId, byParent = false) => {
+      const ts = getCurrentTimeLabel();
       setState((prev) => ({
         ...prev,
         alerts: prev.alerts.map((a) =>
@@ -308,7 +436,17 @@ export const TransportProvider = ({ children }) => {
             ? {
                 ...a,
                 status: a.status === 'active' ? 'acknowledged' : a.status,
+                escalationLevel: Math.max(2, a.escalationLevel ?? 1),
                 acknowledgedByParent: byParent ? true : a.acknowledgedByParent,
+                escalationTimeline: appendAlertTimelineStep(a.escalationTimeline, {
+                  stage: 'acknowledged',
+                  label: byParent ? 'Acknowledged by Parent' : 'Acknowledged by School Desk',
+                  detail: byParent
+                    ? 'Parent confirmed receipt of the alert and live bus coordinates.'
+                    : 'Control room operator confirmed monitoring the vehicle.',
+                  timestamp: ts,
+                  actor: byParent ? 'Parent App' : 'School Control Room',
+                }),
               }
             : a
         ),
@@ -320,10 +458,24 @@ export const TransportProvider = ({ children }) => {
 
   const resolveAlert = useCallback(
     (alertId, resolutionNote) => {
+      const ts = getCurrentTimeLabel();
       setState((prev) => {
         const target = prev.alerts.find((a) => a.id === alertId);
         const updatedAlerts = prev.alerts.map((a) =>
-          a.id === alertId ? { ...a, status: 'resolved', resolutionNote } : a
+          a.id === alertId
+            ? {
+                ...a,
+                status: 'resolved',
+                resolutionNote,
+                escalationTimeline: appendAlertTimelineStep(a.escalationTimeline, {
+                  stage: 'resolved',
+                  label: 'Resolved & All Safe',
+                  detail: resolutionNote || 'Verified safe by School Control Room.',
+                  timestamp: ts,
+                  actor: 'School Control Room',
+                }),
+              }
+            : a
         );
         const stillHasAccident = target
           ? updatedAlerts.some((a) => a.routeId === target.routeId && a.type === 'accident' && a.status !== 'resolved')
@@ -338,6 +490,7 @@ export const TransportProvider = ({ children }) => {
               : prev.routes,
         };
       });
+      playResolvedSound(soundEnabledRef.current);
       showToast('Alert resolved. Bus status restored to en route.', 'success');
     },
     [showToast]
@@ -345,6 +498,7 @@ export const TransportProvider = ({ children }) => {
 
   const resetDemoData = useCallback(() => {
     window.localStorage.removeItem(STORAGE_KEY);
+    window.localStorage.removeItem('safarsafe_core_v2');
     setState(getDefaults());
     showToast('Demo reset to morning dispatch baseline.', 'info');
   }, [showToast]);
@@ -363,10 +517,13 @@ export const TransportProvider = ({ children }) => {
       optimizations,
       toastMessage,
       clearToast,
+      toggleSound,
+      reportMeasuredRoadDistances,
       recordStudentScan,
       markStudentNotGoing,
       restoreStudentGoing,
       sendSafetyAlert,
+      escalateAlert,
       acknowledgeAlert,
       resolveAlert,
       resetDemoData,
@@ -380,10 +537,13 @@ export const TransportProvider = ({ children }) => {
       optimizations,
       toastMessage,
       clearToast,
+      toggleSound,
+      reportMeasuredRoadDistances,
       recordStudentScan,
       markStudentNotGoing,
       restoreStudentGoing,
       sendSafetyAlert,
+      escalateAlert,
       acknowledgeAlert,
       resolveAlert,
       resetDemoData,

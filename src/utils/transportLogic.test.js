@@ -7,6 +7,9 @@ import {
   calculateAttendanceSummary,
   summarizeActiveAlerts,
   computeEtaMinutes,
+  computePolylineDistanceKm,
+  createInitialAlertTimeline,
+  appendAlertTimelineStep,
 } from './transportLogic.js';
 
 const sampleRoute = {
@@ -158,3 +161,55 @@ test('summarizeActiveAlerts counts only unresolved Sickness, SOS, and Accident a
   assert.equal(stats.accident, 1);
   assert.equal(stats.totalActive, 3);
 });
+
+test('optimizeRouteForAttendance uses measured Google road distances when provided', () => {
+  const detourAbsent = [
+    makeStudent('a', 's1', 'boarded'),
+    makeStudent('b', 's2', 'on_leave'),
+    makeStudent('c', 's3', 'awaiting'),
+  ];
+  const measured = {
+    'r-test:school,s1,s2,s3': 12.4,
+    'r-test:school,s1,s3': 7.9,
+  };
+  const opt = optimizeRouteForAttendance(sampleRoute, detourAbsent, measured);
+  assert.equal(opt.distanceSource, 'google_roads');
+  assert.equal(opt.originalDistanceKm, 12.4);
+  assert.equal(opt.optimizedDistanceKm, 7.9);
+  assert.equal(opt.distanceSavedKm, 4.5);
+  assert.equal(opt.originalLegs.length, 3);
+  assert.equal(opt.optimizedLegs.length, 2);
+});
+
+test('computePolylineDistanceKm sums sequential coordinate lengths', () => {
+  assert.equal(computePolylineDistanceKm([]), 0);
+  const km = computePolylineDistanceKm([
+    { lat: 18.5596, lng: 73.8076 },
+    { lat: 18.5626, lng: 73.8003 },
+    { lat: 18.5679, lng: 73.7764 },
+  ]);
+  assert.ok(km > 3 && km < 4);
+});
+
+test('createInitialAlertTimeline and appendAlertTimelineStep build ordered escalation steps', () => {
+  const initial = createInitialAlertTimeline({
+    type: 'sos',
+    reportedBy: 'Driver Mahesh',
+    locationLabel: 'Baner Road',
+    timestamp: '07:25 AM',
+  });
+  assert.equal(initial.length, 2);
+  assert.equal(initial[0].stage, 'reported');
+  assert.equal(initial[1].stage, 'notified');
+
+  const updated = appendAlertTimelineStep(initial, {
+    stage: 'escalated',
+    label: 'Escalated to Emergency Response',
+    detail: 'School transport head called driver & nearby clinic.',
+    timestamp: '07:27 AM',
+    actor: 'School Control Room',
+  });
+  assert.equal(updated.length, 3);
+  assert.equal(updated[2].stage, 'escalated');
+});
+
