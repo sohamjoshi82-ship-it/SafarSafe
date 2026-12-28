@@ -110,6 +110,7 @@ export const TransportProvider = ({ children }) => {
   const [selectedChildId, setSelectedChildId] = useState('stu-aarav');
   const [selectedDriverRouteId, setSelectedDriverRouteId] = useState('r-04');
   const [measuredRoadDistances, setMeasuredRoadDistances] = useState({});
+  const [silencedSirenIds, setSilencedSirenIds] = useState([]);
   const [toastMessage, setToastMessage] = useState(null);
 
   const toastTimerRef = useRef(null);
@@ -130,6 +131,17 @@ export const TransportProvider = ({ children }) => {
 
   const toggleSound = useCallback(() => {
     setState((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }));
+  }, []);
+
+  const silenceAccidentSiren = useCallback((alertId) => {
+    if (!alertId) return;
+    setSilencedSirenIds((prev) => (prev.includes(alertId) ? prev : [...prev, alertId]));
+  }, []);
+
+  const resumeAccidentSiren = useCallback((alertId) => {
+    if (!alertId) return;
+    setSilencedSirenIds((prev) => prev.filter((id) => id !== alertId));
+    setState((prev) => (prev.soundEnabled ? prev : { ...prev, soundEnabled: true }));
   }, []);
 
   const reportMeasuredRoadDistances = useCallback((updates) => {
@@ -499,6 +511,7 @@ export const TransportProvider = ({ children }) => {
   const resetDemoData = useCallback(() => {
     window.localStorage.removeItem(STORAGE_KEY);
     window.localStorage.removeItem('safarsafe_core_v2');
+    setSilencedSirenIds([]);
     setState(getDefaults());
     showToast('Demo reset to morning dispatch baseline.', 'info');
   }, [showToast]);
@@ -518,6 +531,9 @@ export const TransportProvider = ({ children }) => {
       toastMessage,
       clearToast,
       toggleSound,
+      silencedSirenIds,
+      silenceAccidentSiren,
+      resumeAccidentSiren,
       reportMeasuredRoadDistances,
       recordStudentScan,
       markStudentNotGoing,
@@ -538,6 +554,9 @@ export const TransportProvider = ({ children }) => {
       toastMessage,
       clearToast,
       toggleSound,
+      silencedSirenIds,
+      silenceAccidentSiren,
+      resumeAccidentSiren,
       reportMeasuredRoadDistances,
       recordStudentScan,
       markStudentNotGoing,

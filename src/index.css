@@ -176,6 +176,34 @@
   animation: alert-pulse-ring 1.8s ease-out infinite;
 }
 
+@keyframes siren-strobe {
+  0%, 49% {
+    background-color: #DC2626;
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55);
+  }
+  50%, 100% {
+    background-color: #1D4ED8;
+    box-shadow: 0 0 0 8px rgba(29, 78, 216, 0.18);
+  }
+}
+
+@keyframes siren-border {
+  0%, 49% {
+    border-color: #EF4444;
+  }
+  50%, 100% {
+    border-color: #3B82F6;
+  }
+}
+
+.animate-siren-strobe {
+  animation: siren-strobe 0.8s ease-in-out infinite;
+}
+
+.animate-siren-border {
+  animation: siren-border 0.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

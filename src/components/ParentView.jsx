@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   Fingerprint,
@@ -9,10 +9,13 @@ import {
   ShieldAlert,
   Siren,
   UserX,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import { useTransport } from '../context/TransportContext';
 import { computeEtaMinutes, formatINR } from '../utils/transportLogic';
+import { startAccidentSiren, stopAccidentSiren } from '../utils/soundEffects';
 import { AlertTimeline } from './AlertTimeline';
 import { RouteComparisonCard } from './RouteComparisonCard';
 import { SchoolBusProgressBar } from './SchoolBusProgressBar';
@@ -35,6 +38,10 @@ export const ParentView = () => {
     restoreStudentGoing,
     sendSafetyAlert,
     acknowledgeAlert,
+    soundEnabled,
+    silencedSirenIds,
+    silenceAccidentSiren,
+    resumeAccidentSiren,
   } = useTransport();
 
   const parentChildren = students.filter((s) => s.isParentChild);
@@ -48,9 +55,29 @@ export const ParentView = () => {
   const [absentReason, setAbsentReason] = useState(ABSENCE_REASONS[0]);
   const [showAlertModal, setShowAlertModal] = useState(null);
   const [alertNote, setAlertNote] = useState('');
+  const [forcedSirenId, setForcedSirenId] = useState(null);
 
   const routeAlerts = alerts.filter((a) => a.routeId === activeRoute.id);
   const activeRouteAlerts = routeAlerts.filter((a) => a.status !== 'resolved');
+  const activeAccidentAlert = activeRouteAlerts.find((a) => a.type === 'accident') ?? null;
+  const isSirenSilenced = activeAccidentAlert ? silencedSirenIds.includes(activeAccidentAlert.id) : false;
+  const shouldSoundSiren = Boolean(
+    activeAccidentAlert &&
+      soundEnabled &&
+      ((!activeAccidentAlert.acknowledgedByParent && !isSirenSilenced) || forcedSirenId === activeAccidentAlert.id)
+  );
+
+  useEffect(() => {
+    if (shouldSoundSiren) {
+      startAccidentSiren(true);
+    } else {
+      stopAccidentSiren();
+    }
+    return () => {
+      stopAccidentSiren();
+    };
+  }, [shouldSoundSiren]);
+
   const childEvents = attendanceEvents
     .filter((e) => e.studentId === activeChild.id || e.routeId === activeRoute.id)
     .slice(0, 6);
@@ -84,6 +111,9 @@ export const ParentView = () => {
             : `Parent requested immediate SOS assistance for ${activeChild.name}.`),
       reportedBy: `${activeChild.parentName} (Parent)`,
     });
+    if (showAlertModal === 'accident' && soundEnabled) {
+      startAccidentSiren(true);
+    }
     setAlertNote('');
     setShowAlertModal(null);
   };
@@ -132,6 +162,100 @@ export const ParentView = () => {
         </div>
       </div>
 
+      {activeAccidentAlert && (
+        <div
+          role="alert"
+          aria-live="assertive"
+          className={`rounded-xl border-2 px-4 py-3.5 bg-red-50 flex flex-col md:flex-row md:items-center justify-between gap-3 ${
+            shouldSoundSiren ? 'animate-siren-border shadow-md' : 'border-red-300'
+          }`}
+        >
+          <div className="flex items-start gap-3">
+            <span
+              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-white ${
+                shouldSoundSiren ? 'animate-siren-strobe' : 'bg-red-600'
+              }`}
+            >
+              <Siren className="w-5 h-5" />
+            </span>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-bold text-red-900">
+                  Accident Siren {shouldSoundSiren ? 'Active' : isSirenSilenced ? 'Silenced' : !soundEnabled ? 'Muted' : 'Standby'} · Route {activeRoute.code}
+                </span>
+                <span
+                  className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border ${
+                    shouldSoundSiren
+                      ? 'bg-red-600 text-white border-red-700'
+                      : 'bg-white text-red-800 border-red-200'
+                  }`}
+                >
+                  {shouldSoundSiren ? 'Sounding' : activeAccidentAlert.acknowledgedByParent ? 'Acknowledged' : isSirenSilenced ? 'Silenced' : !soundEnabled ? 'Audio Muted' : 'Standby'}
+                </span>
+              </div>
+              <p className="text-xs text-red-800 mt-0.5">
+                {activeAccidentAlert.message} · <span className="font-mono tabular-nums">{activeAccidentAlert.locationLabel}</span>
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {shouldSoundSiren ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setForcedSirenId(null);
+                  stopAccidentSiren();
+                  silenceAccidentSiren(activeAccidentAlert.id);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-red-800 border border-red-300 hover:bg-red-100"
+              >
+                <VolumeX className="w-3.5 h-3.5" />
+                Silence Siren
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setForcedSirenId(activeAccidentAlert.id);
+                  resumeAccidentSiren(activeAccidentAlert.id);
+                  startAccidentSiren(true);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-red-600 hover:bg-red-700 text-white"
+              >
+                <Volume2 className="w-3.5 h-3.5" />
+                Sound Siren
+              </button>
+            )}
+
+            {!activeAccidentAlert.acknowledgedByParent && (
+              <button
+                type="button"
+                onClick={() => {
+                  setForcedSirenId(null);
+                  stopAccidentSiren();
+                  silenceAccidentSiren(activeAccidentAlert.id);
+                  acknowledgeAlert(activeAccidentAlert.id, true);
+                }}
+                className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#0F2957] hover:bg-[#1E40AF] text-white"
+              >
+                Acknowledge
+              </button>
+            )}
+
+            {driver && (
+              <a
+                href={`tel:${driver.phone.replace(/\s+/g, '')}`}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#EFF6FF] text-[#1D4ED8] border border-[#C9DCF8] hover:bg-[#DBEAFE]"
+              >
+                <Phone className="w-3.5 h-3.5" />
+                Call Driver
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+
       {activeRouteAlerts.length > 0 && (
         <div className="space-y-3">
           {activeRouteAlerts.map((al) => {
@@ -146,7 +270,13 @@ export const ParentView = () => {
                 defaultExpanded={false}
                 compact
                 showActions={!al.acknowledgedByParent}
-                onAcknowledge={(id) => acknowledgeAlert(id, true)}
+                onAcknowledge={(id) => {
+                  if (al.type === 'accident') {
+                    stopAccidentSiren();
+                    silenceAccidentSiren(id);
+                  }
+                  acknowledgeAlert(id, true);
+                }}
               />
             );
           })}
@@ -448,18 +578,26 @@ export const ParentView = () => {
         <div className="fixed inset-0 z-50 bg-[#0F2957]/40 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true">
           <form onSubmit={handleConfirmAlert} className="bg-white rounded-2xl border border-[#DCE7F7] shadow-xl max-w-md w-full p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold text-[#0F2957] capitalize">
-                Send {showAlertModal} Alert
+              <h3 className="font-display text-lg font-bold text-[#0F2957]">
+                Send {showAlertModal === 'sos' ? 'SOS' : showAlertModal === 'accident' ? 'Accident' : 'Sickness'} Alert
               </h3>
               <button type="button" onClick={() => setShowAlertModal(null)} className="text-[#5B7399] hover:text-[#0F2957]">
                 <X className="w-5 h-5" />
               </button>
             </div>
+            {showAlertModal === 'accident' && (
+              <p className="text-xs text-red-800 bg-red-50 border border-red-200 rounded-lg p-2.5 flex items-start gap-2">
+                <Siren className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
+                <span>
+                  Dispatching an accident alert sounds the continuous emergency siren on the Parent screen and pauses bus movement on {activeRoute.code}.
+                </span>
+              </p>
+            )}
             <textarea
               rows={3}
               value={alertNote}
               onChange={(e) => setAlertNote(e.target.value)}
-              placeholder={`Describe the ${showAlertModal} situation for ${activeRoute.code}...`}
+              placeholder={`Describe the ${showAlertModal === 'sos' ? 'SOS' : showAlertModal} situation for ${activeRoute.code}...`}
               className="w-full border border-[#C9DCF8] rounded-lg p-3 text-xs text-[#0F2957] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
             />
             <div className="flex justify-end gap-2">
@@ -468,11 +606,12 @@ export const ParentView = () => {
               </button>
               <button
                 type="submit"
-                className={`px-4 py-2 text-xs font-semibold text-white rounded-lg ${
+                className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white rounded-lg ${
                   showAlertModal === 'sickness' ? 'bg-amber-600 hover:bg-amber-700' : 'bg-red-600 hover:bg-red-700'
                 }`}
               >
-                Dispatch Alert Now
+                {showAlertModal === 'accident' && <Siren className="w-3.5 h-3.5" />}
+                {showAlertModal === 'accident' ? 'Dispatch & Sound Siren' : 'Dispatch Alert Now'}
               </button>
             </div>
           </form>

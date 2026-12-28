@@ -87,3 +87,76 @@ export function playResolvedSound(enabled = true) {
   playTone(ctx, { freq: 659.25, startOffset: 0.09, duration: 0.18, gain: 0.06, type: 'sine' });
   playTone(ctx, { freq: 783.99, startOffset: 0.18, duration: 0.26, gain: 0.07, type: 'sine' });
 }
+
+let activeSiren = null;
+
+function scheduleSirenSweep(ctx, osc, startTime) {
+  const cycleSec = 1.25;
+  osc.frequency.cancelScheduledValues(startTime);
+  osc.frequency.setValueAtTime(640, startTime);
+  osc.frequency.linearRampToValueAtTime(1180, startTime + cycleSec * 0.5);
+  osc.frequency.linearRampToValueAtTime(640, startTime + cycleSec);
+}
+
+export function startAccidentSiren(enabled = true) {
+  if (!enabled) {
+    stopAccidentSiren();
+    return false;
+  }
+  const ctx = getAudioContext();
+  if (!ctx) return false;
+  if (activeSiren) return true;
+
+  try {
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+
+    osc.type = 'sawtooth';
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1900, ctx.currentTime);
+    filter.Q.setValueAtTime(2.5, ctx.currentTime);
+
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.09, ctx.currentTime + 0.08);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+
+    scheduleSirenSweep(ctx, osc, ctx.currentTime);
+    osc.start(ctx.currentTime);
+
+    const intervalId = window.setInterval(() => {
+      if (!activeSiren) return;
+      scheduleSirenSweep(ctx, osc, ctx.currentTime);
+    }, 1250);
+
+    activeSiren = { ctx, osc, gain, intervalId };
+    return true;
+  } catch {
+    activeSiren = null;
+    return false;
+  }
+}
+
+export function stopAccidentSiren() {
+  if (!activeSiren) return;
+  const { ctx, osc, gain, intervalId } = activeSiren;
+  activeSiren = null;
+  window.clearInterval(intervalId);
+  try {
+    const now = ctx.currentTime;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setValueAtTime(Math.max(gain.gain.value, 0.0001), now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+    osc.stop(now + 0.1);
+  } catch {
+    // Ignore already-stopped oscillator errors
+  }
+}
+
+export function isAccidentSirenActive() {
+  return Boolean(activeSiren);
+}
+
