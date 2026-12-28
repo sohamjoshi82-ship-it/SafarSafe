@@ -160,3 +160,62 @@ export function isAccidentSirenActive() {
   return Boolean(activeSiren);
 }
 
+export function buildScanAnnouncementText(studentName, action = 'boarded') {
+  const safeName = (studentName || 'Student').trim();
+  return action === 'alighted' ? `${safeName} exited the bus.` : `${safeName} entered the bus.`;
+}
+
+function pickPreferredVoice(synth) {
+  try {
+    const voices = synth.getVoices ? synth.getVoices() : [];
+    if (!voices || voices.length === 0) return null;
+    return (
+      voices.find((v) => /^en-IN/i.test(v.lang)) ||
+      voices.find((v) => /^en-(GB|US)/i.test(v.lang)) ||
+      voices.find((v) => /^en/i.test(v.lang)) ||
+      null
+    );
+  } catch {
+    return null;
+  }
+}
+
+export function stopAnnouncement() {
+  if (typeof window === 'undefined' || !window.speechSynthesis) return;
+  try {
+    window.speechSynthesis.cancel();
+  } catch {
+    // Ignore speech synthesis cancel errors
+  }
+}
+
+export function announceStudentScan({ studentName, action = 'boarded', enabled = true } = {}) {
+  const message = buildScanAnnouncementText(studentName, action);
+  if (!enabled || typeof window === 'undefined' || !window.speechSynthesis || typeof window.SpeechSynthesisUtterance === 'undefined') {
+    return message;
+  }
+
+  try {
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const utterance = new window.SpeechSynthesisUtterance(message);
+    utterance.lang = 'en-IN';
+    utterance.rate = 0.98;
+    utterance.pitch = 1.0;
+    utterance.volume = 1.0;
+
+    const voice = pickPreferredVoice(synth);
+    if (voice) {
+      utterance.voice = voice;
+      utterance.lang = voice.lang || 'en-IN';
+    }
+
+    synth.speak(utterance);
+  } catch {
+    // Ignore browsers blocking autoplay speech synthesis
+  }
+
+  return message;
+}
+
+

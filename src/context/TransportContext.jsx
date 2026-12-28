@@ -12,7 +12,13 @@ import {
   interpolateLatLng,
   optimizeRouteForAttendance,
 } from '../utils/transportLogic';
-import { playAlertSound, playResolvedSound, playScanSuccessSound } from '../utils/soundEffects';
+import {
+  announceStudentScan,
+  buildScanAnnouncementText,
+  playAlertSound,
+  playResolvedSound,
+  playScanSuccessSound,
+} from '../utils/soundEffects';
 
 const STORAGE_KEY = 'safarsafe_core_v3';
 
@@ -194,9 +200,11 @@ export const TransportProvider = ({ children }) => {
   const recordStudentScan = useCallback(
     (studentId, action, method, options = {}) => {
       const ts = getCurrentTimeLabel();
+      let matchedStudentName = 'Student';
       setState((prev) => {
         const student = prev.students.find((s) => s.id === studentId);
         if (!student) return prev;
+        matchedStudentName = student.name;
         const route = prev.routes.find((r) => r.id === student.routeId);
         const stopName = route?.stops.find((st) => st.id === student.stopId)?.name ?? 'Campus Gate';
         const tagRef = method === 'RFID Card' ? student.rfidTag : student.biometricId;
@@ -232,8 +240,14 @@ export const TransportProvider = ({ children }) => {
       });
       if (!options.silentSound) {
         playScanSuccessSound(soundEnabledRef.current);
+        announceStudentScan({
+          studentName: matchedStudentName,
+          action,
+          enabled: soundEnabledRef.current,
+        });
       }
-      showToast(`Verified ${action} via ${method}. Synced to parents & schools.`, 'success');
+      const phrase = buildScanAnnouncementText(matchedStudentName, action).replace(/\.$/, '');
+      showToast(`${phrase} (${method}) — synced to parents & schools.`, 'success');
     },
     [showToast]
   );

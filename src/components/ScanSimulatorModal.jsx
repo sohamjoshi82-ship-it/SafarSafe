@@ -11,9 +11,12 @@ import {
 } from 'lucide-react';
 import { useTransport } from '../context/TransportContext';
 import {
+  announceStudentScan,
+  buildScanAnnouncementText,
   playScanRetrySound,
   playScanSuccessSound,
   playScanTapSound,
+  stopAnnouncement,
 } from '../utils/soundEffects';
 
 const METHOD_META = {
@@ -52,8 +55,12 @@ export const ScanSimulatorModal = ({ student, route, action, initialMethod = 'RF
   const [method, setMethod] = useState(initialMethod);
   const [phase, setPhase] = useState('idle'); // 'idle' | 'scanning' | 'verified' | 'mismatch'
   const [progress, setProgress] = useState(0);
+  const [announcementText, setAnnouncementText] = useState('');
   const timerRef = useRef(null);
   const intervalRef = useRef(null);
+  const speechTimerRef = useRef(null);
+  const soundEnabledRef = useRef(soundEnabled);
+  soundEnabledRef.current = soundEnabled;
 
   const meta = METHOD_META[method] ?? METHOD_META['RFID Card'];
   const Icon = meta.icon;
@@ -63,17 +70,39 @@ export const ScanSimulatorModal = ({ student, route, action, initialMethod = 'RF
   const clearTimers = () => {
     if (timerRef.current) window.clearTimeout(timerRef.current);
     if (intervalRef.current) window.clearInterval(intervalRef.current);
+    if (speechTimerRef.current) window.clearTimeout(speechTimerRef.current);
   };
 
   useEffect(() => {
-    return () => clearTimers();
+    if (!soundEnabled) {
+      stopAnnouncement();
+    }
+  }, [soundEnabled]);
+
+  useEffect(() => {
+    return () => {
+      clearTimers();
+      stopAnnouncement();
+    };
   }, []);
+
+  const speakAnnouncement = (force = false) => {
+    const enabled = force ? true : soundEnabledRef.current;
+    const text = announceStudentScan({
+      studentName: student.name,
+      action,
+      enabled,
+    });
+    setAnnouncementText(text);
+  };
 
   const startScan = (simulateMismatch = false) => {
     clearTimers();
+    stopAnnouncement();
+    setAnnouncementText('');
     setPhase('scanning');
     setProgress(8);
-    playScanTapSound(soundEnabled);
+    playScanTapSound(soundEnabledRef.current);
 
     const startTime = Date.now();
     const durationMs = 1050;
@@ -89,14 +118,26 @@ export const ScanSimulatorModal = ({ student, route, action, initialMethod = 'RF
       if (simulateMismatch) {
         setProgress(48);
         setPhase('mismatch');
-        playScanRetrySound(soundEnabled);
+        playScanRetrySound(soundEnabledRef.current);
         return;
       }
 
       setProgress(100);
       setPhase('verified');
-      playScanSuccessSound(soundEnabled);
+      const liveText = buildScanAnnouncementText(student.name, action);
+      setAnnouncementText(liveText);
+      playScanSuccessSound(soundEnabledRef.current);
       recordStudentScan(student.id, action, method, { silentSound: true });
+
+      speechTimerRef.current = window.setTimeout(() => {
+        if (soundEnabledRef.current) {
+          announceStudentScan({
+            studentName: student.name,
+            action,
+            enabled: true,
+          });
+        }
+      }, 260);
     }, durationMs);
   };
 
@@ -269,6 +310,31 @@ export const ScanSimulatorModal = ({ student, route, action, initialMethod = 'RF
               <div className="font-semibold text-[#0F2957] mt-0.5">{student.bloodGroup ?? 'Not recorded'}</div>
             </div>
           </div>
+
+          {phase === 'verified' && announcementText && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <Volume2 className={`w-4 h-4 shrink-0 ${soundEnabled ? 'text-emerald-700' : 'text-[#5B7399]'}`} />
+                <div className="min-w-0">
+                  <div className="text-[10px] font-bold uppercase tracking-wide text-emerald-800">
+                    {soundEnabled ? 'Voice Announcement' : 'Announcement Muted'}
+                  </div>
+                  <div className="font-semibold text-[#0F2957] truncate">“{announcementText}”</div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => speakAnnouncement(true)}
+                className="shrink-0 px-2.5 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-800 font-semibold hover:bg-emerald-100 transition-colors"
+              >
+                Replay
+              </button>
+            </div>
+          )}
 
           {/* Action Buttons */}
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
