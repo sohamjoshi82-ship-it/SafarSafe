@@ -9,7 +9,6 @@ import {
   RotateCcw,
   ScanFace,
   Siren,
-  UserCheck,
   UserX,
   Wifi,
   X,
@@ -23,7 +22,6 @@ const SCAN_METHODS = [
   { id: 'RFID Card', label: 'RFID Card', icon: <Wifi className="w-3.5 h-3.5" /> },
   { id: 'Fingerprint', label: 'Fingerprint', icon: <Fingerprint className="w-3.5 h-3.5" /> },
   { id: 'Face Match', label: 'Face Match', icon: <ScanFace className="w-3.5 h-3.5" /> },
-  { id: 'Bluetooth Beacon', label: 'BLE Beacon', icon: <UserCheck className="w-3.5 h-3.5" /> },
 ];
 
 export const DriverView = () => {

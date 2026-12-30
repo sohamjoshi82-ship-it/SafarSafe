@@ -10,6 +10,7 @@ import {
   Phone,
   ShieldAlert,
   Siren,
+  Volume2,
 } from 'lucide-react';
 
 const STAGE_STYLE = {
@@ -29,6 +30,7 @@ export const AlertTimeline = ({
   onAcknowledge,
   onEscalate,
   onResolve,
+  onSpeak,
   compact = false,
 }) => {
   const [expanded, setExpanded] = useState(defaultExpanded);
@@ -78,9 +80,20 @@ export const AlertTimeline = ({
           </div>
         </div>
 
-        {showActions && (
+        {(showActions || (onSpeak && alert.status !== 'resolved')) && (
           <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-            {alert.status === 'active' && onAcknowledge && (
+            {alert.status !== 'resolved' && onSpeak && (
+              <button
+                type="button"
+                onClick={() => onSpeak(alert)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[#C9DCF8] bg-white text-[#1D4ED8] hover:bg-[#EFF6FF]"
+                aria-label={`Speak ${alert.type} alert for ${alert.routeCode}`}
+              >
+                <Volume2 className="w-3.5 h-3.5" />
+                Speak Alert
+              </button>
+            )}
+            {showActions && alert.status === 'active' && onAcknowledge && (
               <button
                 type="button"
                 onClick={() => onAcknowledge(alert.id)}
@@ -89,7 +102,7 @@ export const AlertTimeline = ({
                 Acknowledge
               </button>
             )}
-            {alert.status !== 'resolved' && onEscalate && (
+            {showActions && alert.status !== 'resolved' && onEscalate && (
               <button
                 type="button"
                 onClick={() => onEscalate(alert.id)}
@@ -99,7 +112,7 @@ export const AlertTimeline = ({
                 Escalate
               </button>
             )}
-            {alert.status !== 'resolved' && onResolve ? (
+            {showActions && alert.status !== 'resolved' && onResolve ? (
               <button
                 type="button"
                 onClick={() => onResolve(alert.id)}
@@ -107,7 +120,7 @@ export const AlertTimeline = ({
               >
                 Mark Resolved
               </button>
-            ) : alert.status === 'resolved' ? (
+            ) : showActions && alert.status === 'resolved' ? (
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
                 <CheckCircle2 className="w-4 h-4" />
                 Resolved

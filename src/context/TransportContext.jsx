@@ -13,6 +13,7 @@ import {
   optimizeRouteForAttendance,
 } from '../utils/transportLogic';
 import {
+  announceSafetyAlert,
   announceStudentScan,
   buildScanAnnouncementText,
   playAlertSound,
@@ -40,6 +41,7 @@ function getDefaults() {
     attendanceEvents: INITIAL_ATTENDANCE_EVENTS,
     alerts: INITIAL_ALERTS,
     soundEnabled: true,
+    bg3dEnabled: true,
   };
 }
 
@@ -108,6 +110,7 @@ function loadInitialState() {
       attendanceEvents: Array.isArray(parsed.attendanceEvents) ? parsed.attendanceEvents : defaults.attendanceEvents,
       alerts: Array.isArray(parsed.alerts) ? enrichAlertTimelineDefaults(parsed.alerts) : defaults.alerts,
       soundEnabled: typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true,
+      bg3dEnabled: typeof parsed.bg3dEnabled === 'boolean' ? parsed.bg3dEnabled : true,
     };
   } catch {
     return defaults;
@@ -144,6 +147,10 @@ export const TransportProvider = ({ children }) => {
 
   const toggleSound = useCallback(() => {
     setState((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }));
+  }, []);
+
+  const toggleBg3d = useCallback(() => {
+    setState((prev) => ({ ...prev, bg3dEnabled: !prev.bg3dEnabled }));
   }, []);
 
   const silenceAccidentSiren = useCallback((alertId) => {
@@ -353,6 +360,7 @@ export const TransportProvider = ({ children }) => {
   const sendSafetyAlert = useCallback(
     (payload) => {
       const ts = getCurrentTimeLabel();
+      let speechPayload = null;
       setState((prev) => {
         const route = prev.routes.find((r) => r.id === payload.routeId);
         if (!route) return prev;
@@ -360,6 +368,13 @@ export const TransportProvider = ({ children }) => {
         const geo = interpolateLatLng(opt.activeStops.length >= 2 ? opt.activeStops : route.stops, route.progress);
         const student = payload.studentId ? prev.students.find((s) => s.id === payload.studentId) : undefined;
         const locationLabel = payload.locationLabel || `${geo.lat.toFixed(4)}°N, ${geo.lng.toFixed(4)}°E`;
+
+        speechPayload = {
+          type: payload.type,
+          routeCode: route.code,
+          studentName: payload.type === 'sickness' ? student?.name : undefined,
+          locationLabel,
+        };
 
         const titleByType = {
           sickness: student
@@ -407,6 +422,21 @@ export const TransportProvider = ({ children }) => {
       });
 
       playAlertSound(payload.type, soundEnabledRef.current);
+
+      if (soundEnabledRef.current) {
+        const spokenMeta = speechPayload || {
+          type: payload.type,
+          routeCode: payload.routeId?.toUpperCase(),
+          locationLabel: payload.locationLabel,
+        };
+        window.setTimeout(() => {
+          if (!soundEnabledRef.current) return;
+          announceSafetyAlert({
+            ...spokenMeta,
+            enabled: true,
+          });
+        }, 450);
+      }
 
       const tone = payload.type === 'sickness' ? 'warning' : 'critical';
       const label =
@@ -551,8 +581,10 @@ export const TransportProvider = ({ children }) => {
       setSelectedDriverRouteId,
       optimizations,
       toastMessage,
+      showToast,
       clearToast,
       toggleSound,
+      toggleBg3d,
       silencedSirenIds,
       silenceAccidentSiren,
       resumeAccidentSiren,
@@ -574,8 +606,10 @@ export const TransportProvider = ({ children }) => {
       selectedDriverRouteId,
       optimizations,
       toastMessage,
+      showToast,
       clearToast,
       toggleSound,
+      toggleBg3d,
       silencedSirenIds,
       silenceAccidentSiren,
       resumeAccidentSiren,

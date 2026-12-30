@@ -3,6 +3,8 @@
  * and safety alert chimes. Requires zero external audio files.
  */
 
+import { buildAlertAnnouncementText } from './transportLogic.js';
+
 let sharedCtx = null;
 
 function getAudioContext() {
@@ -202,6 +204,35 @@ export function announceStudentScan({ studentName, action = 'boarded', enabled =
     utterance.lang = 'en-IN';
     utterance.rate = 0.98;
     utterance.pitch = 1.0;
+    utterance.volume = 1.0;
+
+    const voice = pickPreferredVoice(synth);
+    if (voice) {
+      utterance.voice = voice;
+      utterance.lang = voice.lang || 'en-IN';
+    }
+
+    synth.speak(utterance);
+  } catch {
+    // Ignore browsers blocking autoplay speech synthesis
+  }
+
+  return message;
+}
+
+export function announceSafetyAlert({ type, routeCode, studentName, locationLabel, enabled = true } = {}) {
+  const message = buildAlertAnnouncementText({ type, routeCode, studentName, locationLabel });
+  if (!enabled || typeof window === 'undefined' || !window.speechSynthesis || typeof window.SpeechSynthesisUtterance === 'undefined') {
+    return message;
+  }
+
+  try {
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const utterance = new window.SpeechSynthesisUtterance(message);
+    utterance.lang = 'en-IN';
+    utterance.rate = type === 'accident' || type === 'sos' ? 0.96 : 0.98;
+    utterance.pitch = type === 'accident' || type === 'sos' ? 1.05 : 1.0;
     utterance.volume = 1.0;
 
     const voice = pickPreferredVoice(synth);

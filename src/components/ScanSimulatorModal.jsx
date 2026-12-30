@@ -41,13 +41,6 @@ const METHOD_META = {
     successLabel: 'Identity Verified',
     icon: ScanFace,
   },
-  'Bluetooth Beacon': {
-    title: 'BLE Proximity Beacon',
-    prompt: 'Detecting student bag beacon near door',
-    scanningLabel: 'Confirming RSSI proximity handshake...',
-    successLabel: 'Beacon Signal Verified',
-    icon: Wifi,
-  },
 };
 
 export const ScanSimulatorModal = ({ student, route, action, initialMethod = 'RFID Card', onClose }) => {
@@ -192,7 +185,7 @@ export const ScanSimulatorModal = ({ student, route, action, initialMethod = 'RF
 
         <div className="p-5 space-y-5">
           {/* Method switcher */}
-          <div className="grid grid-cols-4 gap-1.5">
+          <div className="grid grid-cols-3 gap-1.5">
             {Object.keys(METHOD_META).map((m) => {
               const active = method === m;
               return (
@@ -219,8 +212,8 @@ export const ScanSimulatorModal = ({ student, route, action, initialMethod = 'RF
 
           {/* Animated Reader Viewport */}
           <div className="relative rounded-2xl border border-[#DCE7F7] bg-gradient-to-b from-[#F8FBFF] to-[#EBF3FE] py-8 px-4 flex flex-col items-center justify-center overflow-hidden min-h-[190px]">
-            {/* Ripple rings for RFID/BLE during scan */}
-            {phase === 'scanning' && (method === 'RFID Card' || method === 'Bluetooth Beacon') && (
+            {/* Ripple rings for RFID during scan */}
+            {phase === 'scanning' && method === 'RFID Card' && (
               <>
                 <span className="absolute w-24 h-24 rounded-full border-2 border-[#1D4ED8]/50 animate-nfc-ripple" aria-hidden="true" />
                 <span

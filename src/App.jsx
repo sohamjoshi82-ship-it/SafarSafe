@@ -5,7 +5,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { APIProvider } from '@vis.gl/react-google-maps';
-import { Pause, Play, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
+import { Box, Pause, Play, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
 import { DriverView } from './components/DriverView';
 import { ForumIntroOverlay } from './components/ForumIntroOverlay';
 import { ParentView } from './components/ParentView';
@@ -34,6 +34,8 @@ const AppShell = () => {
     setSimulationRunning,
     soundEnabled,
     toggleSound,
+    bg3dEnabled,
+    toggleBg3d,
     toastMessage,
     clearToast,
     resetDemoData,
@@ -74,14 +76,20 @@ const AppShell = () => {
     <div className="relative min-h-screen flex flex-col bg-[#DDEAFC] text-[#0F2957]">
       {/* Persistent interactive Three.js 3D background running across the entire app */}
       <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
-        <Scene3DBackground
-          progressRatio={showIntro ? introProgress : 0.6}
-          activeRole={showIntro ? previewRole : role}
-          mode={showIntro ? 'intro' : 'app'}
-          simulationRunning={simulationRunning}
-        />
-        {!showIntro && (
-          <div className="absolute inset-0 bg-gradient-to-b from-[#EEF5FF]/42 via-[#F3F7FD]/28 to-[#E6EFFC]/48" />
+        {bg3dEnabled ? (
+          <>
+            <Scene3DBackground
+              progressRatio={showIntro ? introProgress : 0.6}
+              activeRole={showIntro ? previewRole : role}
+              mode={showIntro ? 'intro' : 'app'}
+              simulationRunning={simulationRunning}
+            />
+            {!showIntro && (
+              <div className="absolute inset-0 bg-gradient-to-b from-[#EEF5FF]/42 via-[#F3F7FD]/28 to-[#E6EFFC]/48" />
+            )}
+          </>
+        ) : (
+          <div className="absolute inset-0 bg-gradient-to-br from-[#EEF5FF] via-[#F3F7FD] to-[#E6EFFC]" />
         )}
       </div>
 
@@ -151,6 +159,21 @@ const AppShell = () => {
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={toggleBg3d}
+              aria-pressed={bg3dEnabled}
+              aria-label={bg3dEnabled ? 'Disable 3D background' : 'Enable 3D background'}
+              title={bg3dEnabled ? '3D background ON (click for static mode)' : '3D background OFF (click to enable 3D)'}
+              className={`inline-flex items-center justify-center gap-1.5 px-2.5 h-[38px] rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap ${
+                bg3dEnabled
+                  ? 'bg-[#EFF6FF] text-[#1D4ED8] border-[#C9DCF8] hover:bg-[#DBEAFE]'
+                  : 'bg-white text-[#5B7399] border-[#DCE7F7] hover:bg-[#F3F7FD]'
+              }`}
+            >
+              <Box className="w-4 h-4 shrink-0" />
+              <span className="hidden sm:inline">{bg3dEnabled ? '3D On' : '3D Off'}</span>
+            </button>
             <button
               type="button"
               onClick={toggleSound}

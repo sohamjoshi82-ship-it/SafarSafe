@@ -417,3 +417,192 @@ export function formatINR(amount) {
     maximumFractionDigits: 0,
   }).format(amount);
 }
+
+/**
+ * Builds privacy-safe spoken announcement copy for Sickness, SOS, and Accident alerts.
+ */
+export function buildAlertAnnouncementText({ type, routeCode, studentName, locationLabel } = {}) {
+  const safeRoute = (routeCode || 'assigned route').trim();
+  const safeLocation = (locationLabel || '').trim();
+  const locationClause = safeLocation ? ` Near ${safeLocation}.` : '';
+
+  if (type === 'accident') {
+    return `Emergency alert! Accident reported on Route ${safeRoute}. Bus movement paused.${locationClause} Please check TrackIT immediately.`;
+  }
+  if (type === 'sos') {
+    return `Urgent SOS alert on Route ${safeRoute}. Immediate assistance requested.${locationClause}`;
+  }
+  if (studentName && studentName.trim()) {
+    return `Medical notice on Route ${safeRoute}. ${studentName.trim()} is feeling unwell.${locationClause}`;
+  }
+  return `Student sickness reported on Route ${safeRoute}.${locationClause}`;
+}
+
+/**
+ * Aggregates one-way and round-trip (morning + afternoon = 2×) route optimization
+ * savings across the entire fleet for live chart visualization.
+ */
+export function buildFleetRoundTripSavings(routes = [], optimizations = {}) {
+  const items = [];
+  let totalOriginalRoundTripKm = 0;
+  let totalOptimizedRoundTripKm = 0;
+  let totalSavedRoundTripKm = 0;
+  let totalFuelSavedRoundTripL = 0;
+  let totalCostSavedRoundTripInr = 0;
+  let totalCo2SavedRoundTripKg = 0;
+  let totalSkippedStops = 0;
+
+  for (const route of routes) {
+    const opt = optimizations?.[route.id];
+    if (!opt) continue;
+
+    const originalOneWayKm = Number((opt.originalDistanceKm ?? 0).toFixed(2));
+    const optimizedOneWayKm = Number((opt.optimizedDistanceKm ?? 0).toFixed(2));
+    const savedOneWayKm = Number((opt.distanceSavedKm ?? 0).toFixed(2));
+
+    const originalRoundTripKm = Number((originalOneWayKm * 2).toFixed(2));
+    const optimizedRoundTripKm = Number((optimizedOneWayKm * 2).toFixed(2));
+    const savedRoundTripKm = Number((savedOneWayKm * 2).toFixed(2));
+    const fuelSavedRoundTripL = Number(((opt.fuelSavedLitres ?? 0) * 2).toFixed(2));
+    const costSavedRoundTripInr = Math.round((opt.fuelCostSavedInr ?? 0) * 2);
+    const co2SavedRoundTripKg = Number(((opt.co2SavedKg ?? 0) * 2).toFixed(2));
+    const skippedStopCount = Array.isArray(opt.skippedStops) ? opt.skippedStops.length : 0;
+
+    totalOriginalRoundTripKm += originalRoundTripKm;
+    totalOptimizedRoundTripKm += optimizedRoundTripKm;
+    totalSavedRoundTripKm += savedRoundTripKm;
+    totalFuelSavedRoundTripL += fuelSavedRoundTripL;
+    totalCostSavedRoundTripInr += costSavedRoundTripInr;
+    totalCo2SavedRoundTripKg += co2SavedRoundTripKg;
+    totalSkippedStops += skippedStopCount;
+
+    items.push({
+      routeId: route.id,
+      routeCode: route.code,
+      routeName: route.name,
+      originalOneWayKm,
+      optimizedOneWayKm,
+      savedOneWayKm,
+      originalRoundTripKm,
+      optimizedRoundTripKm,
+      savedRoundTripKm,
+      fuelSavedRoundTripL,
+      costSavedRoundTripInr,
+      co2SavedRoundTripKg,
+      efficiencyGainPercent: opt.efficiencyGainPercent ?? 0,
+      skippedStopCount,
+      distanceSource: opt.distanceSource ?? 'estimated',
+    });
+  }
+
+  const overallEfficiencyPercent =
+    totalOriginalRoundTripKm > 0
+      ? Number(((totalSavedRoundTripKm / totalOriginalRoundTripKm) * 100).toFixed(1))
+      : 0;
+
+  return {
+    items,
+    totals: {
+      originalRoundTripKm: Number(totalOriginalRoundTripKm.toFixed(2)),
+      optimizedRoundTripKm: Number(totalOptimizedRoundTripKm.toFixed(2)),
+      savedRoundTripKm: Number(totalSavedRoundTripKm.toFixed(2)),
+      fuelSavedRoundTripL: Number(totalFuelSavedRoundTripL.toFixed(2)),
+      costSavedRoundTripInr: totalCostSavedRoundTripInr,
+      co2SavedRoundTripKg: Number(totalCo2SavedRoundTripKg.toFixed(2)),
+      skippedStopCount: totalSkippedStops,
+      efficiencyGainPercent: overallEfficiencyPercent,
+    },
+  };
+}
+
+/**
+ * Escapes a single CSV value according to RFC-4180 rules.
+ */
+export function escapeCsvCell(value) {
+  if (value === null || value === undefined) return '';
+  const str = String(value);
+  if (/[",\r\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+/**
+ * Serializes the live student RFID & biometric attendance roster as CSV text.
+ */
+export function buildAttendanceRosterCsv(students = [], routes = []) {
+  const routeById = Object.fromEntries(routes.map((r) => [r.id, r]));
+  const header = [
+    'Student ID',
+    'Student Name',
+    'Grade',
+    'Section',
+    'Route Code',
+    'Stop Name',
+    'RFID Tag',
+    'Biometric ID',
+    'Attendance Status',
+    'Last Scan Method',
+    'Last Scan Time',
+    'Absence Reason',
+  ];
+
+  const rows = students.map((stu) => {
+    const route = routeById[stu.routeId];
+    const stop = route?.stops?.find((st) => st.id === stu.stopId);
+    return [
+      stu.id,
+      stu.name,
+      stu.grade,
+      stu.section,
+      route?.code ?? '',
+      stop?.name ?? '',
+      stu.rfidTag ?? '',
+      stu.biometricId ?? '',
+      stu.attendanceStatus ?? '',
+      stu.lastScanMethod ?? '',
+      stu.lastScanTime ?? '',
+      stu.leaveReason ?? '',
+    ];
+  });
+
+  return [header, ...rows].map((row) => row.map(escapeCsvCell).join(',')).join('\r\n');
+}
+
+/**
+ * Serializes the live RFID & biometric scan/absence event history as CSV text.
+ */
+export function buildScanHistoryCsv(attendanceEvents = [], students = [], routes = []) {
+  const studentById = Object.fromEntries(students.map((s) => [s.id, s]));
+  const routeById = Object.fromEntries(routes.map((r) => [r.id, r]));
+  const header = [
+    'Event ID',
+    'Timestamp',
+    'Student Name',
+    'Route Code',
+    'Event Type',
+    'Verification Method',
+    'Stop Name',
+    'Reference Tag',
+    'Verified',
+  ];
+
+  const rows = attendanceEvents.map((ev) => {
+    const stu = studentById[ev.studentId];
+    const route = routeById[ev.routeId];
+    return [
+      ev.id,
+      ev.timestamp ?? '',
+      stu?.name ?? 'Unknown Student',
+      route?.code ?? '',
+      ev.type ?? '',
+      ev.method ?? '',
+      ev.stopName ?? '',
+      ev.tagRef ?? '',
+      ev.verified ? 'Yes' : 'No',
+    ];
+  });
+
+  return [header, ...rows].map((row) => row.map(escapeCsvCell).join(',')).join('\r\n');
+}
+

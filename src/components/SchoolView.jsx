@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Download,
   Fingerprint,
   Fuel,
   RotateCcw,
@@ -7,15 +8,31 @@ import {
 } from 'lucide-react';
 import { useTransport } from '../context/TransportContext';
 import {
+  buildAttendanceRosterCsv,
+  buildScanHistoryCsv,
   calculateAttendanceSummary,
   formatINR,
   summarizeActiveAlerts,
 } from '../utils/transportLogic';
+import { announceSafetyAlert } from '../utils/soundEffects';
 import { AlertTimeline } from './AlertTimeline';
 import { RouteComparisonCard } from './RouteComparisonCard';
+import { RouteSavingsChart } from './RouteSavingsChart';
 import { ScanSimulatorModal } from './ScanSimulatorModal';
 import { SchoolBusProgressBar } from './SchoolBusProgressBar';
 import { TransitMap } from './TransitMap';
+
+function triggerCsvDownload(filename, csvText) {
+  const blob = new Blob([`\uFEFF${csvText}`], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', filename);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
 
 export const SchoolView = () => {
   const {
@@ -31,6 +48,7 @@ export const SchoolView = () => {
     escalateAlert,
     acknowledgeAlert,
     resolveAlert,
+    showToast,
   } = useTransport();
 
   const [tab, setTab] = useState('routing');
@@ -63,6 +81,18 @@ export const SchoolView = () => {
       reportedBy: 'School Control Room',
     });
     setDispatchMessage('');
+  };
+
+  const handleExportRosterCsv = () => {
+    const csv = buildAttendanceRosterCsv(students, routes);
+    triggerCsvDownload('trackit-attendance-roster.csv', csv);
+    showToast?.(`Exported ${students.length} student attendance records to CSV.`, 'success');
+  };
+
+  const handleExportHistoryCsv = () => {
+    const csv = buildScanHistoryCsv(attendanceEvents, students, routes);
+    triggerCsvDownload('trackit-scan-history.csv', csv);
+    showToast?.(`Exported ${attendanceEvents.length} scan & absence events to CSV.`, 'success');
   };
 
   return (
@@ -184,6 +214,13 @@ export const SchoolView = () => {
             })()}
           </div>
 
+          <RouteSavingsChart
+            routes={routes}
+            optimizations={optimizations}
+            selectedRouteId={selectedMapRouteId}
+            onSelectRoute={setSelectedMapRouteId}
+          />
+
           <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs overflow-hidden">
             <div className="p-4 border-b border-[#EBF2FC] flex items-center justify-between">
               <h2 className="text-base font-semibold text-[#0F2957]">Fuel Optimization Breakdown by Route</h2>
@@ -245,17 +282,26 @@ export const SchoolView = () => {
                 <Fingerprint className="w-4 h-4 text-[#1D4ED8]" />
                 <h2 className="text-base font-semibold text-[#0F2957]">Student RFID & Biometrics Roster</h2>
               </div>
-              <select
-                aria-label="Default scan method"
-                value={quickMethod}
-                onChange={(e) => setQuickMethod(e.target.value)}
-                className="border border-[#C9DCF8] rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#0F2957]"
-              >
-                <option value="RFID Card">RFID Card</option>
-                <option value="Fingerprint">Fingerprint</option>
-                <option value="Face Match">Face Match</option>
-                <option value="Bluetooth Beacon">Bluetooth Beacon</option>
-              </select>
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label="Default scan method"
+                  value={quickMethod}
+                  onChange={(e) => setQuickMethod(e.target.value)}
+                  className="border border-[#C9DCF8] rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#0F2957]"
+                >
+                  <option value="RFID Card">RFID Card</option>
+                  <option value="Fingerprint">Fingerprint</option>
+                  <option value="Face Match">Face Match</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={handleExportRosterCsv}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#C9DCF8] bg-[#EFF6FF] text-[#1D4ED8] hover:bg-[#DBEAFE] whitespace-nowrap"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Export Roster CSV
+                </button>
+              </div>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
@@ -327,7 +373,17 @@ export const SchoolView = () => {
           </div>
 
           <div className="lg:col-span-4 bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 space-y-3">
-            <h2 className="text-base font-semibold text-[#0F2957]">Live Verification Log</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base font-semibold text-[#0F2957]">Live Verification Log</h2>
+              <button
+                type="button"
+                onClick={handleExportHistoryCsv}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold rounded-lg border border-[#C9DCF8] bg-[#EFF6FF] text-[#1D4ED8] hover:bg-[#DBEAFE] whitespace-nowrap"
+              >
+                <Download className="w-3 h-3" />
+                Export Log CSV
+              </button>
+            </div>
             <div className="divide-y divide-[#EBF2FC]">
               {attendanceEvents.slice(0, 10).map((ev) => {
                 const stu = students.find((s) => s.id === ev.studentId);
@@ -445,6 +501,15 @@ export const SchoolView = () => {
                       alert={al}
                       student={linkedStudent}
                       showActions
+                      onSpeak={(alertItem) =>
+                        announceSafetyAlert({
+                          type: alertItem.type,
+                          routeCode: alertItem.routeCode,
+                          studentName: alertItem.type === 'sickness' ? linkedStudent?.name : undefined,
+                          locationLabel: alertItem.locationLabel,
+                          enabled: true,
+                        })
+                      }
                       onAcknowledge={(id) => acknowledgeAlert(id, false)}
                       onEscalate={(id) =>
                         escalateAlert(

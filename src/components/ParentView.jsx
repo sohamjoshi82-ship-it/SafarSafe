@@ -4,6 +4,7 @@ import {
   Fingerprint,
   Fuel,
   HeartPulse,
+  Megaphone,
   Phone,
   RotateCcw,
   ShieldAlert,
@@ -15,7 +16,7 @@ import {
 } from 'lucide-react';
 import { useTransport } from '../context/TransportContext';
 import { computeEtaMinutes, formatINR } from '../utils/transportLogic';
-import { startAccidentSiren, stopAccidentSiren } from '../utils/soundEffects';
+import { announceSafetyAlert, startAccidentSiren, stopAccidentSiren } from '../utils/soundEffects';
 import { AlertTimeline } from './AlertTimeline';
 import { RouteComparisonCard } from './RouteComparisonCard';
 import { SchoolBusProgressBar } from './SchoolBusProgressBar';
@@ -228,6 +229,25 @@ export const ParentView = () => {
               </button>
             )}
 
+            <button
+              type="button"
+              onClick={() => {
+                setForcedSirenId(null);
+                stopAccidentSiren();
+                silenceAccidentSiren(activeAccidentAlert.id);
+                announceSafetyAlert({
+                  type: 'accident',
+                  routeCode: activeRoute.code,
+                  locationLabel: activeAccidentAlert.locationLabel,
+                  enabled: true,
+                });
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-[#1D4ED8] border border-[#C9DCF8] hover:bg-[#EFF6FF]"
+            >
+              <Megaphone className="w-3.5 h-3.5" />
+              Speak Alert
+            </button>
+
             {!activeAccidentAlert.acknowledgedByParent && (
               <button
                 type="button"
@@ -270,6 +290,20 @@ export const ParentView = () => {
                 defaultExpanded={false}
                 compact
                 showActions={!al.acknowledgedByParent}
+                onSpeak={(alertItem) => {
+                  if (alertItem.type === 'accident') {
+                    setForcedSirenId(null);
+                    stopAccidentSiren();
+                    silenceAccidentSiren(alertItem.id);
+                  }
+                  announceSafetyAlert({
+                    type: alertItem.type,
+                    routeCode: alertItem.routeCode,
+                    studentName: isOwnChildAlert ? activeChild.name : undefined,
+                    locationLabel: alertItem.locationLabel,
+                    enabled: true,
+                  });
+                }}
                 onAcknowledge={(id) => {
                   if (al.type === 'accident') {
                     stopAccidentSiren();
