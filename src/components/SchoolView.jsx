@@ -98,7 +98,7 @@ export const SchoolView = () => {
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-[#DCE7F7] rounded-xl p-4">
+        <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4">
           <div className="text-xs font-medium text-[#5B7399]">RFID / Biometrics Synced</div>
           <div className="font-display text-2xl font-bold text-[#0F2957] tabular-nums mt-1">
             {attSummary.verifiedPercent}%
@@ -107,7 +107,7 @@ export const SchoolView = () => {
             {attSummary.boarded} boarded · {attSummary.notGoing} not going
           </div>
         </div>
-        <div className="bg-white border border-[#DCE7F7] rounded-xl p-4">
+        <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4">
           <div className="text-xs font-medium text-[#5B7399]">Distance Saved Today</div>
           <div className="font-display text-2xl font-bold text-[#1D4ED8] tabular-nums mt-1">
             {totalDistanceSaved.toFixed(1)} km
@@ -116,7 +116,7 @@ export const SchoolView = () => {
             {totalSkippedStops} absent stop{totalSkippedStops === 1 ? '' : 's'} skipped
           </div>
         </div>
-        <div className="bg-white border border-[#DCE7F7] rounded-xl p-4">
+        <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4">
           <div className="text-xs font-medium text-[#5B7399]">Fuel & Cost Saved</div>
           <div className="font-display text-2xl font-bold text-emerald-700 tabular-nums mt-1">
             {totalFuelSaved.toFixed(2)} L
@@ -125,7 +125,7 @@ export const SchoolView = () => {
             {formatINR(totalCostSaved)} saved this trip
           </div>
         </div>
-        <div className="bg-white border border-[#DCE7F7] rounded-xl p-4">
+        <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4">
           <div className="text-xs font-medium text-[#5B7399]">Active Safety Alerts</div>
           <div className={`font-display text-2xl font-bold tabular-nums mt-1 ${alertSummary.totalActive > 0 ? 'text-[#DC2626]' : 'text-[#0F2957]'}`}>
             {alertSummary.totalActive}
@@ -138,7 +138,7 @@ export const SchoolView = () => {
 
       {tab === 'routing' && (
         <div className="space-y-6">
-          <div className="bg-white border border-[#DCE7F7] rounded-xl p-4 space-y-3">
+          <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 space-y-3">
             <div>
               <h2 className="text-base font-semibold text-[#0F2957]">All-Route Optimized Fleet Map</h2>
               <p className="text-xs text-[#5B7399]">
@@ -184,7 +184,7 @@ export const SchoolView = () => {
             })()}
           </div>
 
-          <div className="bg-white border border-[#DCE7F7] rounded-xl overflow-hidden">
+          <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs overflow-hidden">
             <div className="p-4 border-b border-[#EBF2FC] flex items-center justify-between">
               <h2 className="text-base font-semibold text-[#0F2957]">Fuel Optimization Breakdown by Route</h2>
               <Fuel className="w-4 h-4 text-emerald-600" />
@@ -239,7 +239,7 @@ export const SchoolView = () => {
 
       {tab === 'biometrics' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-8 bg-white border border-[#DCE7F7] rounded-xl overflow-hidden">
+          <div className="lg:col-span-8 bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs overflow-hidden">
             <div className="p-4 border-b border-[#EBF2FC] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <Fingerprint className="w-4 h-4 text-[#1D4ED8]" />
@@ -326,7 +326,7 @@ export const SchoolView = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-4 bg-white border border-[#DCE7F7] rounded-xl p-4 space-y-3">
+          <div className="lg:col-span-4 bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 space-y-3">
             <h2 className="text-base font-semibold text-[#0F2957]">Live Verification Log</h2>
             <div className="divide-y divide-[#EBF2FC]">
               {attendanceEvents.slice(0, 10).map((ev) => {
@@ -350,7 +350,7 @@ export const SchoolView = () => {
 
       {tab === 'alerts' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-4 bg-white border border-[#DCE7F7] rounded-xl p-4">
+          <div className="lg:col-span-4 bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4">
             <h2 className="text-base font-semibold text-[#0F2957] mb-3">Dispatch Alert to Parents</h2>
             <form onSubmit={handleDispatch} className="space-y-3">
               <div className="grid grid-cols-3 gap-1.5">
@@ -405,7 +405,7 @@ export const SchoolView = () => {
             </form>
           </div>
 
-          <div className="lg:col-span-8 bg-white border border-[#DCE7F7] rounded-xl p-4 space-y-4">
+          <div className="lg:col-span-8 bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-semibold text-[#0F2957]">Safety Alert History & Response</h2>
               <div className="flex gap-1.5">

@@ -218,4 +218,167 @@ export function announceStudentScan({ studentName, action = 'boarded', enabled =
   return message;
 }
 
+/* ---------- Procedural Intro Music (Zero External Audio) ---------- */
+
+let activeIntroMusic = null;
+
+// Warm, hopeful Cmaj9 → Am9 → Fmaj9 → G6sus4 chord progression (Hz)
+const INTRO_CHORDS = [
+  { bass: 130.81, pad: [261.63, 329.63, 392.0, 493.88, 587.33], arp: [523.25, 659.25, 783.99, 987.77, 783.99, 659.25] },
+  { bass: 110.0, pad: [220.0, 261.63, 329.63, 392.0, 493.88], arp: [440.0, 523.25, 659.25, 783.99, 659.25, 523.25] },
+  { bass: 87.31, pad: [174.61, 220.0, 261.63, 329.63, 392.0], arp: [349.23, 440.0, 523.25, 659.25, 523.25, 440.0] },
+  { bass: 98.0, pad: [196.0, 261.63, 293.66, 392.0, 440.0], arp: [392.0, 493.88, 587.33, 783.99, 659.25, 587.33] },
+];
+
+function scheduleIntroBar(ctx, masterGain, barIndex) {
+  const chord = INTRO_CHORDS[barIndex % INTRO_CHORDS.length];
+  const now = ctx.currentTime;
+  const barDur = 3.2;
+
+  // Soft warm pad chord through lowpass
+  const padFilter = ctx.createBiquadFilter();
+  padFilter.type = 'lowpass';
+  padFilter.frequency.setValueAtTime(900, now);
+  padFilter.frequency.linearRampToValueAtTime(1450, now + barDur * 0.5);
+  padFilter.frequency.linearRampToValueAtTime(850, now + barDur);
+  padFilter.connect(masterGain);
+
+  chord.pad.forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+    osc.detune.setValueAtTime((i - 2) * 3.5, now);
+
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.022, now + 0.55);
+    g.gain.setValueAtTime(0.02, now + barDur - 0.7);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + barDur + 0.15);
+
+    osc.connect(g);
+    g.connect(padFilter);
+    osc.start(now);
+    osc.stop(now + barDur + 0.25);
+  });
+
+  // Gentle bass pulse
+  const bassOsc = ctx.createOscillator();
+  const bassGain = ctx.createGain();
+  bassOsc.type = 'sine';
+  bassOsc.frequency.setValueAtTime(chord.bass, now);
+  bassGain.gain.setValueAtTime(0.0001, now);
+  bassGain.gain.linearRampToValueAtTime(0.065, now + 0.08);
+  bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
+  bassOsc.connect(bassGain);
+  bassGain.connect(masterGain);
+  bassOsc.start(now);
+  bassOsc.stop(now + 1.5);
+
+  // Subtle crystalline arpeggio
+  const step = barDur / chord.arp.length;
+  chord.arp.forEach((freq, idx) => {
+    const t = now + idx * step;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, t);
+
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.028, t + 0.025);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
+
+    osc.connect(g);
+    g.connect(masterGain);
+    osc.start(t);
+    osc.stop(t + 0.7);
+  });
+}
+
+export function startIntroMusic(enabled = true) {
+  if (!enabled) {
+    stopIntroMusic();
+    return false;
+  }
+  const ctx = getAudioContext();
+  if (!ctx) return false;
+  if (ctx.state !== 'running') {
+    return false;
+  }
+  if (activeIntroMusic) {
+    return true;
+  }
+
+  try {
+    const masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    masterGain.gain.linearRampToValueAtTime(0.85, ctx.currentTime + 0.45);
+    masterGain.connect(ctx.destination);
+
+    let bar = 0;
+    scheduleIntroBar(ctx, masterGain, bar++);
+    const intervalId = window.setInterval(() => {
+      if (!activeIntroMusic || ctx.state !== 'running') return;
+      scheduleIntroBar(ctx, masterGain, bar++);
+    }, 3200);
+
+    activeIntroMusic = { ctx, masterGain, intervalId };
+    return true;
+  } catch {
+    activeIntroMusic = null;
+    return false;
+  }
+}
+
+export function stopIntroMusic() {
+  if (!activeIntroMusic) return;
+  const { ctx, masterGain, intervalId } = activeIntroMusic;
+  activeIntroMusic = null;
+  window.clearInterval(intervalId);
+  try {
+    const now = ctx.currentTime;
+    masterGain.gain.cancelScheduledValues(now);
+    masterGain.gain.setValueAtTime(Math.max(masterGain.gain.value, 0.0001), now);
+    masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+    window.setTimeout(() => {
+      try {
+        masterGain.disconnect();
+      } catch {
+        // Ignore already disconnected node
+      }
+    }, 420);
+  } catch {
+    // Ignore fade-out cleanup errors
+  }
+}
+
+export function isIntroMusicActive() {
+  return Boolean(activeIntroMusic);
+}
+
+export function playLaunchChime(enabled = true) {
+  if (!enabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  playTone(ctx, { freq: 523.25, startOffset: 0, duration: 0.16, gain: 0.07, type: 'sine' });
+  playTone(ctx, { freq: 659.25, startOffset: 0.07, duration: 0.2, gain: 0.07, type: 'sine' });
+  playTone(ctx, { freq: 783.99, startOffset: 0.14, duration: 0.26, gain: 0.08, type: 'triangle' });
+  playTone(ctx, { freq: 1046.5, startOffset: 0.22, duration: 0.42, gain: 0.09, type: 'sine' });
+}
+
+export function playForumChime(forumRole, enabled = true) {
+  if (!enabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const notesByRole = {
+    parents: [523.25, 659.25, 783.99],
+    schools: [440.0, 554.37, 659.25],
+    drivers: [493.88, 659.25, 880.0],
+  };
+  const notes = notesByRole[forumRole] ?? notesByRole.parents;
+  notes.forEach((freq, idx) => {
+    playTone(ctx, { freq, startOffset: idx * 0.07, duration: 0.18, gain: 0.05, type: 'sine' });
+  });
+}
+
+
 

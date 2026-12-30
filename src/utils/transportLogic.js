@@ -259,7 +259,7 @@ export function createInitialAlertTimeline({ type, reportedBy, locationLabel, ti
         ? 'High-priority siren alert pushed to all parents on route and DPS dispatch desk.'
         : 'Medical alert pushed to parent app and DPS school nurse desk.',
       timestamp,
-      actor: 'SafarSafe Dispatch',
+      actor: 'TrackIT Dispatch',
     },
   ];
 }

@@ -20,7 +20,7 @@ import {
   playScanSuccessSound,
 } from '../utils/soundEffects';
 
-const STORAGE_KEY = 'safarsafe_core_v3';
+const STORAGE_KEY = 'trackit_core_v1';
 
 function getCurrentTimeLabel() {
   return new Date()
@@ -62,6 +62,10 @@ function enrichAlertTimelineDefaults(alerts) {
       return {
         ...al,
         escalationLevel: al.escalationLevel ?? (al.status === 'resolved' ? 3 : al.status === 'acknowledged' ? 2 : 1),
+        escalationTimeline: al.escalationTimeline.map((step) => ({
+          ...step,
+          actor: step.actor === 'SafarSafe Dispatch' ? 'TrackIT Dispatch' : step.actor,
+        })),
       };
     }
     const seed = defaultById[al.id];
@@ -88,7 +92,10 @@ function enrichAlertTimelineDefaults(alerts) {
 function loadInitialState() {
   const defaults = getDefaults();
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem('safarsafe_core_v2');
+    const raw =
+      window.localStorage.getItem(STORAGE_KEY) ||
+      window.localStorage.getItem('safarsafe_core_v3') ||
+      window.localStorage.getItem('safarsafe_core_v2');
     if (!raw) return defaults;
     const parsed = JSON.parse(raw);
     return {
@@ -524,6 +531,7 @@ export const TransportProvider = ({ children }) => {
 
   const resetDemoData = useCallback(() => {
     window.localStorage.removeItem(STORAGE_KEY);
+    window.localStorage.removeItem('safarsafe_core_v3');
     window.localStorage.removeItem('safarsafe_core_v2');
     setSilencedSirenIds([]);
     setState(getDefaults());

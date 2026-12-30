@@ -12,7 +12,7 @@ import { computePolylineDistanceKm, interpolateLatLng } from '../utils/transport
 import { SchoolBusIcon } from './SchoolBusProgressBar';
 
 const DEFAULT_CENTER = { lat: 18.554, lng: 73.792 };
-const ROUTE_CACHE_PREFIX = 'safarsafe_opt_road_v2_';
+const ROUTE_CACHE_PREFIX = 'trackit_opt_road_v1_';
 
 const TRAFFIC_COLOR = {
   clear: '#1D4ED8',

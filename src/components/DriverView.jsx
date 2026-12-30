@@ -98,7 +98,7 @@ export const DriverView = () => {
         </select>
       </div>
 
-      <div className="bg-white border border-[#DCE7F7] rounded-xl p-4">
+      <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4">
         <SchoolBusProgressBar
           percent={Math.round(route.progress * 100)}
           label={`${route.code} Live Fuel-Optimized Route (${opt.activeStops.length} active · ${opt.skippedStops.length} skipped)`}
@@ -112,7 +112,7 @@ export const DriverView = () => {
         />
       </div>
 
-      <div className="bg-white border border-[#DCE7F7] rounded-xl p-4 space-y-3">
+      <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 space-y-3">
         <div>
           <h2 className="text-base font-semibold text-[#0F2957]">Instant Parent Emergency Alerts</h2>
           <p className="text-xs text-[#5B7399]">One tap notifies all parents on {route.code} and the school control room with live GPS coordinates.</p>
@@ -149,7 +149,7 @@ export const DriverView = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-5 bg-white border border-[#DCE7F7] rounded-xl p-4 space-y-4">
+        <div className="lg:col-span-5 bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-base font-semibold text-[#0F2957]">Auto-Optimized Stop Order</h2>
@@ -224,7 +224,7 @@ export const DriverView = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-7 bg-white border border-[#DCE7F7] rounded-xl p-4 space-y-4">
+        <div className="lg:col-span-7 bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-semibold text-[#0F2957]">RFID & Biometric Student Scanner</h2>

@@ -8,7 +8,7 @@ export const RouteComparisonCard = ({ route, opt, compact = false }) => {
   const isGoogleRoads = opt.distanceSource === 'google_roads';
 
   return (
-    <div className="bg-white border border-[#DCE7F7] rounded-xl p-4 space-y-4">
+    <div className="bg-white/90 border border-[#DCE7F7] rounded-xl p-4 space-y-4 shadow-xs">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <div className="flex items-center gap-2">

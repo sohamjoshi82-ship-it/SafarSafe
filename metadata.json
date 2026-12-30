@@ -1,6 +1,6 @@
 {
-  "name": "SafarSafe",
-  "description": "End-to-end school transport safety, live GPS tracking, digital attendance, UPI fee reconciliation, and multi-vendor fleet compliance platform connecting parents, schools, and drivers.",
+  "name": "TrackIT",
+  "description": "School transport safety and tracking platform featuring RFID and biometric attendance, fuel-efficient dynamic route optimization, and instant sickness, SOS, and accident alerts to parents.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

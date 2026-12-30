@@ -616,7 +616,7 @@ export const INITIAL_ALERTS = [
         label: 'Route Auto-Optimized & Control Room Notified',
         detail: 'Bus R-04 automatically skipped Pancard Club Loop to save fuel; DPS nurse desk informed.',
         timestamp: '06:35 AM',
-        actor: 'SafarSafe Dispatch',
+        actor: 'TrackIT Dispatch',
       },
       {
         id: 'tl-init-3',

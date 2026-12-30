@@ -35,7 +35,7 @@ export const SchoolBusIcon = ({
       <path d="M72 22 H79 A4 4 0 0 1 83 26 V35 A3 3 0 0 1 80 38 H72 Z" fill={bodyColor} />
       {/* Lower trim shadow */}
       <rect x="8" y="34" width="75" height="4" rx="2" fill={bodyShade} />
-      {/* Blue SafarSafe stripe */}
+      {/* Blue TrackIT stripe */}
       <rect x="8" y="29" width="66" height="4" fill={stripeColor} />
 
       {/* Windows */}

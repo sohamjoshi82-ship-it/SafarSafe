@@ -284,7 +284,7 @@ export const ParentView = () => {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 bg-white border border-[#DCE7F7] rounded-xl p-4 flex flex-col gap-3">
+        <div className="lg:col-span-8 bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-semibold text-[#0F2957]">Live Fuel-Optimized Route Map</h2>
@@ -323,7 +323,7 @@ export const ParentView = () => {
         </div>
 
         <div className="lg:col-span-4 flex flex-col gap-4">
-          <div className="bg-white border border-[#DCE7F7] rounded-xl p-4 space-y-4">
+          <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-[#5B7399]">Student ETA & Attendance</span>
               <Fingerprint className="w-4 h-4 text-[#1D4ED8]" />
@@ -382,7 +382,7 @@ export const ParentView = () => {
             )}
           </div>
 
-          <div className="bg-white border border-[#DCE7F7] rounded-xl p-4 space-y-3">
+          <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-[#0F2957]">Fuel Optimization Savings</span>
               <Fuel className="w-4 h-4 text-emerald-600" />
@@ -418,7 +418,7 @@ export const ParentView = () => {
             </p>
           </div>
 
-          <div className="bg-white border border-[#DCE7F7] rounded-xl p-4 space-y-3">
+          <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-[#0F2957]">Alert & Driver Contact</span>
               <ShieldAlert className="w-4 h-4 text-[#DC2626]" />
@@ -463,7 +463,7 @@ export const ParentView = () => {
       <RouteComparisonCard route={activeRoute} opt={opt} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white border border-[#DCE7F7] rounded-xl p-4 space-y-3">
+        <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 space-y-3">
           <h2 className="text-base font-semibold text-[#0F2957]">RFID & Biometric Activity ({activeRoute.code})</h2>
           <div className="divide-y divide-[#EBF2FC]">
             {childEvents.map((ev) => {
@@ -494,7 +494,7 @@ export const ParentView = () => {
           </div>
         </div>
 
-        <div className="bg-white border border-[#DCE7F7] rounded-xl p-4 space-y-3">
+        <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 space-y-3">
           <h2 className="text-base font-semibold text-[#0F2957]">Sickness / SOS / Accident Alert Feed</h2>
           {routeAlerts.length === 0 ? (
             <p className="text-xs text-[#5B7399] py-6 text-center">No safety alerts on route {activeRoute.code}.</p>

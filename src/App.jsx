@@ -3,14 +3,17 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { APIProvider } from '@vis.gl/react-google-maps';
 import { Pause, Play, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
 import { DriverView } from './components/DriverView';
+import { ForumIntroOverlay } from './components/ForumIntroOverlay';
 import { ParentView } from './components/ParentView';
+import { Scene3DBackground } from './components/Scene3DBackground';
 import { SchoolView } from './components/SchoolView';
 import { StartSplash } from './components/StartSplash';
 import { TransportProvider, useTransport } from './context/TransportContext';
+import { playForumChime } from './utils/soundEffects';
 
 const NAV_ITEMS = [
   { id: 'parents', label: 'Parents' },
@@ -37,6 +40,9 @@ const AppShell = () => {
   } = useTransport();
 
   const [showIntro, setShowIntro] = useState(() => !shouldSkipIntro());
+  const [forumIntroRole, setForumIntroRole] = useState(null);
+  const [introProgress, setIntroProgress] = useState(0.5);
+  const [previewRole, setPreviewRole] = useState('parents');
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
 
   useEffect(() => {
@@ -45,15 +51,42 @@ const AppShell = () => {
     return () => window.removeEventListener('gmp-quota-exceeded', handleQuotaExceeded);
   }, []);
 
+  const enterForum = useCallback(
+    (nextRole) => {
+      setRole(nextRole);
+      setForumIntroRole(nextRole);
+      playForumChime(nextRole, soundEnabled);
+    },
+    [setRole, soundEnabled]
+  );
+
   const handleEnterFromSplash = (initialRole) => {
-    setRole(initialRole);
     setShowIntro(false);
+    setRole(initialRole);
+    setForumIntroRole(initialRole);
   };
 
+  const handleCompleteForumIntro = useCallback(() => {
+    setForumIntroRole(null);
+  }, []);
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#F3F7FD] text-[#0F2957]">
+    <div className="relative min-h-screen flex flex-col bg-[#DDEAFC] text-[#0F2957]">
+      {/* Persistent interactive Three.js 3D background running across the entire app */}
+      <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
+        <Scene3DBackground
+          progressRatio={showIntro ? introProgress : 0.6}
+          activeRole={showIntro ? previewRole : role}
+          mode={showIntro ? 'intro' : 'app'}
+          simulationRunning={simulationRunning}
+        />
+        {!showIntro && (
+          <div className="absolute inset-0 bg-gradient-to-b from-[#EEF5FF]/42 via-[#F3F7FD]/28 to-[#E6EFFC]/48" />
+        )}
+      </div>
+
       {mapsQuotaExceeded && (
-        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
+        <div className="relative z-50 bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 shadow-sm">
           <span>
             Google Maps Platform quota reached. If you are the app owner, visit{' '}
             <a
@@ -68,16 +101,30 @@ const AppShell = () => {
           </span>
         </div>
       )}
-      {showIntro && <StartSplash onEnter={handleEnterFromSplash} />}
+      {showIntro && (
+        <StartSplash
+          onEnter={handleEnterFromSplash}
+          onProgressChange={setIntroProgress}
+          onRolePreview={setPreviewRole}
+        />
+      )}
 
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-[#DCE7F7]">
+      {!showIntro && forumIntroRole && (
+        <ForumIntroOverlay role={forumIntroRole} onComplete={handleCompleteForumIntro} />
+      )}
+
+      {!showIntro && (
+        <>
+      <header className="sticky top-0 z-30 bg-white/92 border-b border-[#DCE7F7] shadow-xs">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
           <button
             type="button"
-            onClick={() => setRole('parents')}
+            onClick={() => {
+              if (role !== 'parents') enterForum('parents');
+            }}
             className="font-display text-lg font-bold tracking-tight text-[#1D4ED8] whitespace-nowrap shrink-0"
           >
-            SafarSafe
+            TrackIT
           </button>
 
           <nav className="hidden md:flex items-center gap-8" aria-label="Primary stakeholder views">
@@ -87,7 +134,9 @@ const AppShell = () => {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setRole(item.id)}
+                  onClick={() => {
+                    if (role !== item.id) enterForum(item.id);
+                  }}
                   aria-current={active ? 'page' : undefined}
                   className={`py-1 text-sm font-medium whitespace-nowrap shrink-0 transition-colors border-b-2 ${
                     active
@@ -138,7 +187,9 @@ const AppShell = () => {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setRole(item.id)}
+                onClick={() => {
+                  if (role !== item.id) enterForum(item.id);
+                }}
                 aria-current={active ? 'page' : undefined}
                 className={`px-4 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 ${
                   active ? 'bg-[#EFF6FF] text-[#1D4ED8]' : 'text-[#334E7B]'
@@ -151,15 +202,15 @@ const AppShell = () => {
         </nav>
       </header>
 
-      <main className="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <main className="relative z-10 flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {role === 'parents' && <ParentView />}
         {role === 'schools' && <SchoolView />}
         {role === 'drivers' && <DriverView />}
       </main>
 
-      <footer className="border-t border-[#DCE7F7] bg-white mt-auto">
+      <footer className="relative z-10 border-t border-[#DCE7F7] bg-white/92 mt-auto">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#5B7399]">
-          <span>SafarSafe · RFID & Biometrics, fuel-optimal routing, and Sickness / SOS / Accident alerts.</span>
+          <span>TrackIT · RFID & Biometrics, fuel-optimal routing, and Sickness / SOS / Accident alerts.</span>
           <div className="flex items-center gap-4 self-start sm:self-center">
             <button
               type="button"
@@ -180,6 +231,8 @@ const AppShell = () => {
           </div>
         </div>
       </footer>
+        </>
+      )}
 
       {toastMessage && (
         <div
