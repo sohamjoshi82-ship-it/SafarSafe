@@ -629,3 +629,4 @@ export const INITIAL_ALERTS = [
     ],
   },
 ];
+

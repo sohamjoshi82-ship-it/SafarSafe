@@ -606,3 +606,82 @@ export function buildScanHistoryCsv(attendanceEvents = [], students = [], routes
   return [header, ...rows].map((row) => row.map(escapeCsvCell).join(',')).join('\r\n');
 }
 
+/**
+ * Builds deterministic copy and visual metadata for the simulated mobile push
+ * notification preview used by parents to test bus arrival alerts.
+ */
+export function buildArrivalPushPayload({
+  studentName = 'Student',
+  routeCode = 'R-04',
+  vehicleNumber = '',
+  stopName = 'Assigned Stop',
+  etaMinutes = 5,
+  stage = 'approaching',
+  isNotGoing = false,
+  driverName = '',
+  timestampLabel = 'now',
+} = {}) {
+  const safeStudent = (studentName || 'Student').trim();
+  const firstName = safeStudent.split(/\s+/)[0] || safeStudent;
+  const safeRoute = (routeCode || 'R-04').trim();
+  const safeStop = (stopName || 'Assigned Stop').trim();
+  const safeEta = Math.max(1, Math.round(Number(etaMinutes) || 5));
+  const busRef = vehicleNumber ? ` (${vehicleNumber})` : '';
+  const driverRef = driverName ? ` Driver: ${driverName}.` : '';
+
+  switch (stage) {
+    case 'arrived':
+      return {
+        stage: 'arrived',
+        badge: 'AT STOP',
+        accent: 'ok',
+        title: `Bus ${safeRoute} is at ${safeStop}`,
+        body: isNotGoing
+          ? `${safeStudent} is marked not going today, so this stop was bypassed on the active route.`
+          : `Bus ${safeRoute}${busRef} has reached your stop. Please bring ${firstName} for RFID / biometric boarding.${driverRef}`,
+        actionLabel: 'Acknowledge',
+        timestampLabel,
+        vibrationMs: 280,
+      };
+    case 'boarded':
+      return {
+        stage: 'boarded',
+        badge: 'BOARDED',
+        accent: 'ok',
+        title: `${firstName} boarded safely`,
+        body: `Verified on Route ${safeRoute}${busRef} at ${safeStop} via RFID / biometric scanner. Live tracking active.`,
+        actionLabel: 'View Live Map',
+        timestampLabel,
+        vibrationMs: 160,
+      };
+    case 'delayed': {
+      const delayEta = Math.max(safeEta + 6, 10);
+      return {
+        stage: 'delayed',
+        badge: 'DELAYED',
+        accent: 'sos',
+        title: `Route ${safeRoute} delayed ~${delayEta - safeEta} min`,
+        body: `Moderate traffic reported ahead. Updated arrival at ${safeStop} is ~${delayEta} min.${driverRef}`,
+        actionLabel: 'View Live Map',
+        timestampLabel,
+        vibrationMs: 360,
+      };
+    }
+    case 'approaching':
+    default:
+      return {
+        stage: 'approaching',
+        badge: isNotGoing ? 'SKIPPED' : `ETA ${safeEta} MIN`,
+        accent: 'brand',
+        title: isNotGoing
+          ? `Stop skipped for ${firstName} (${safeRoute})`
+          : `Bus ${safeRoute} arriving in ${safeEta} min`,
+        body: isNotGoing
+          ? `${safeStop} is bypassed today because ${firstName} is marked not going. Route optimized to save fuel.`
+          : `Approaching ${safeStop}${busRef}. Please have ${firstName} ready with their RFID card.`,
+        actionLabel: 'View Live Map',
+        timestampLabel,
+        vibrationMs: 220,
+      };
+  }
+}

@@ -32,16 +32,16 @@ function createRoadTexture(maxAnisotropy) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  ctx.fillStyle = '#243B64';
+  ctx.fillStyle = '#1B1F22';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   // Subtle asphalt edge shoulders
-  ctx.fillStyle = '#93C5FD';
+  ctx.fillStyle = '#363D44';
   ctx.fillRect(0, 4, canvas.width, 7);
   ctx.fillRect(0, canvas.height - 11, canvas.width, 7);
 
-  // Crisp center lane dashes
-  ctx.fillStyle = '#FFFFFF';
+  // Crisp brand yellow center lane dashes
+  ctx.fillStyle = '#FFD21F';
   for (let x = 14; x < canvas.width; x += 64) {
     ctx.fillRect(x, canvas.height / 2 - 4, 34, 8);
   }
@@ -63,9 +63,9 @@ function createContactShadowTexture() {
   if (!ctx) return null;
 
   const grad = ctx.createRadialGradient(64, 64, 8, 64, 64, 60);
-  grad.addColorStop(0, 'rgba(15, 41, 87, 0.42)');
-  grad.addColorStop(0.55, 'rgba(15, 41, 87, 0.16)');
-  grad.addColorStop(1, 'rgba(15, 41, 87, 0)');
+  grad.addColorStop(0, 'rgba(0, 0, 0, 0.72)');
+  grad.addColorStop(0.55, 'rgba(0, 0, 0, 0.28)');
+  grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 128, 128);
 
@@ -92,48 +92,48 @@ function buildSchoolBus(shadowTex) {
     return m;
   };
 
-  // Materials with strong roughness/metalness contrast
+  // Materials with strong roughness/metalness contrast (Brand Yellow TrackIT bus)
   const bodyBlueMat = trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: 0x1d4ed8,
-      roughness: 0.28,
-      metalness: 0.18,
+      color: 0xffd21f,
+      roughness: 0.24,
+      metalness: 0.22,
       clearcoat: 0.85,
       clearcoatRoughness: 0.14,
     })
   );
   const roofWhiteMat = trackMat(
     new THREE.MeshStandardMaterial({
-      color: 0xf8fbff,
+      color: 0xf5f5f2,
       roughness: 0.34,
       metalness: 0.08,
     })
   );
   const trimAmberMat = trackMat(
     new THREE.MeshStandardMaterial({
-      color: 0xf59e0b,
-      roughness: 0.36,
-      metalness: 0.15,
+      color: 0x111416,
+      roughness: 0.4,
+      metalness: 0.25,
     })
   );
   const glassMat = trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: 0x0f2957,
+      color: 0x080a0c,
       roughness: 0.08,
-      metalness: 0.35,
+      metalness: 0.45,
       clearcoat: 1.0,
     })
   );
   const chromeMat = trackMat(
     new THREE.MeshStandardMaterial({
-      color: 0xe2e8f0,
-      roughness: 0.18,
+      color: 0xc8cdd2,
+      roughness: 0.2,
       metalness: 0.9,
     })
   );
   const rubberMat = trackMat(
     new THREE.MeshStandardMaterial({
-      color: 0x1e293b,
+      color: 0x111416,
       roughness: 0.92,
       metalness: 0.02,
     })
@@ -141,24 +141,24 @@ function buildSchoolBus(shadowTex) {
   const headlightMat = trackMat(
     new THREE.MeshStandardMaterial({
       color: 0xfffbeb,
-      emissive: 0xfde68a,
-      emissiveIntensity: 1.35,
+      emissive: 0xffd21f,
+      emissiveIntensity: 1.8,
       roughness: 0.2,
     })
   );
   const taillightMat = trackMat(
     new THREE.MeshStandardMaterial({
-      color: 0xef4444,
-      emissive: 0xdc2626,
-      emissiveIntensity: 1.15,
+      color: 0xf04444,
+      emissive: 0xf04444,
+      emissiveIntensity: 1.5,
       roughness: 0.25,
     })
   );
   const beaconMat = trackMat(
     new THREE.MeshStandardMaterial({
-      color: 0x38bdf8,
-      emissive: 0x0ea5e9,
-      emissiveIntensity: 1.2,
+      color: 0x4ade80,
+      emissive: 0x4ade80,
+      emissiveIntensity: 1.5,
       roughness: 0.15,
       metalness: 0.2,
     })
@@ -371,8 +371,8 @@ export const Scene3DBackground = ({
     const height = container.clientHeight || window.innerHeight;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xddeafc);
-    scene.fog = new THREE.FogExp2(0xddeafc, 0.0155);
+    scene.background = new THREE.Color(0x080a0c);
+    scene.fog = new THREE.FogExp2(0x080a0c, 0.0175);
 
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 180);
     camera.position.set(0, 14.2, 33.5);
@@ -383,7 +383,7 @@ export const Scene3DBackground = ({
     });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.05;
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = !isSoftwareGl;
@@ -396,11 +396,11 @@ export const Scene3DBackground = ({
     scene.environment = envTarget.texture;
     pmremGenerator.dispose();
 
-    // Warm/Cool 3-point lighting rig
-    const hemiLight = new THREE.HemisphereLight(0xeef6ff, 0x9fb8de, 0.92);
+    // Moody industrial 3-point lighting rig
+    const hemiLight = new THREE.HemisphereLight(0xf5f5f2, 0x1b1f22, 0.42);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfff4dc, 2.35);
+    const keyLight = new THREE.DirectionalLight(0xfff1c2, 1.9);
     keyLight.position.set(22, 32, 18);
     keyLight.castShadow = !isSoftwareGl;
     keyLight.shadow.mapSize.set(1024, 1024);
@@ -414,7 +414,7 @@ export const Scene3DBackground = ({
     keyLight.shadow.normalBias = 0.02;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x3b82f6, 1.05);
+    const rimLight = new THREE.DirectionalLight(0xffd21f, 0.85);
     rimLight.position.set(-20, 14, -22);
     scene.add(rimLight);
 
@@ -431,14 +431,14 @@ export const Scene3DBackground = ({
       return m;
     };
 
-    // Extended horizon ground + crisp subtle blueprint grid
+    // Extended horizon ground + crisp subtle dark blueprint grid
     const ground = new THREE.Mesh(
       regGeo(new THREE.CircleGeometry(140, 64)),
       regMat(
         new THREE.MeshStandardMaterial({
-          color: 0xe6effc,
-          roughness: 0.92,
-          metalness: 0.0,
+          color: 0x0d1013,
+          roughness: 0.94,
+          metalness: 0.02,
         })
       )
     );
@@ -447,17 +447,17 @@ export const Scene3DBackground = ({
     ground.receiveShadow = true;
     scene.add(ground);
 
-    const grid = new THREE.GridHelper(130, 52, 0xbcd4f5, 0xd4e4fa);
+    const grid = new THREE.GridHelper(130, 52, 0x2c3237, 0x1b1f22);
     grid.position.y = 0.01;
     if (Array.isArray(grid.material)) {
       grid.material.forEach((m) => {
         m.transparent = true;
-        m.opacity = 0.55;
+        m.opacity = 0.65;
         regMat(m);
       });
     } else {
       grid.material.transparent = true;
-      grid.material.opacity = 0.55;
+      grid.material.opacity = 0.65;
       regMat(grid.material);
     }
     scene.add(grid);
@@ -534,13 +534,13 @@ export const Scene3DBackground = ({
     roadMesh.receiveShadow = true;
     scene.add(roadMesh);
 
-    // Subtle glowing royal-blue GPS rail along route edge
+    // Subtle glowing brand-yellow GPS rail along route edge
     const glowTubeGeo = regGeo(new THREE.TubeGeometry(routeCurve, 150, 0.09, 6, true));
     const glowTubeMat = regMat(
       new THREE.MeshStandardMaterial({
-        color: 0x3b82f6,
-        emissive: 0x1d4ed8,
-        emissiveIntensity: 0.65,
+        color: 0xffd21f,
+        emissive: 0xffd21f,
+        emissiveIntensity: 0.72,
         roughness: 0.25,
       })
     );
@@ -558,7 +558,7 @@ export const Scene3DBackground = ({
     const detourGeo = regGeo(new THREE.BufferGeometry().setFromPoints(detourCurve.getPoints(36)));
     const detourMat = regMat(
       new THREE.LineDashedMaterial({
-        color: 0x64748b,
+        color: 0x9a9fa3,
         dashSize: 0.75,
         gapSize: 0.55,
       })
@@ -576,8 +576,8 @@ export const Scene3DBackground = ({
     const ringGeo = regGeo(new THREE.RingGeometry(0.65, 0.85, 28));
     ringGeo.rotateX(-Math.PI / 2);
 
-    const pinBaseMat = regMat(new THREE.MeshStandardMaterial({ color: 0xf8fbff, roughness: 0.35, metalness: 0.1 }));
-    const pinStemMat = regMat(new THREE.MeshStandardMaterial({ color: 0x1e40af, roughness: 0.3, metalness: 0.7 }));
+    const pinBaseMat = regMat(new THREE.MeshStandardMaterial({ color: 0x252a2e, roughness: 0.35, metalness: 0.25 }));
+    const pinStemMat = regMat(new THREE.MeshStandardMaterial({ color: 0x9a9fa3, roughness: 0.3, metalness: 0.75 }));
 
     beaconStops.forEach((t, idx) => {
       routeCurve.getPointAt(t, _pos);
@@ -598,9 +598,9 @@ export const Scene3DBackground = ({
 
       const gemMat = regMat(
         new THREE.MeshStandardMaterial({
-          color: isSchool ? 0xf59e0b : 0x2563eb,
-          emissive: isSchool ? 0xd97706 : 0x1d4ed8,
-          emissiveIntensity: 0.75,
+          color: isSchool ? 0xffd21f : 0x4ade80,
+          emissive: isSchool ? 0xffd21f : 0x4ade80,
+          emissiveIntensity: 0.9,
           roughness: 0.2,
           metalness: 0.35,
         })
@@ -611,9 +611,9 @@ export const Scene3DBackground = ({
 
       const ringMat = regMat(
         new THREE.MeshBasicMaterial({
-          color: isSchool ? 0xf59e0b : 0x3b82f6,
+          color: isSchool ? 0xffd21f : 0x4ade80,
           transparent: true,
-          opacity: 0.55,
+          opacity: 0.5,
           depthWrite: false,
           side: THREE.DoubleSide,
         })
@@ -640,7 +640,7 @@ export const Scene3DBackground = ({
     buildings.castShadow = !isSoftwareGl;
     buildings.receiveShadow = true;
 
-    const palette = [0xffffff, 0xf1f6fe, 0xdce9fc, 0xc7dcf9, 0xbfd4f6];
+    const palette = [0x1b1f22, 0x252a2e, 0x16191c, 0x2c3237, 0x1e2327];
     let placed = 0;
     for (let i = 0; i < blockCount; i++) {
       const angle = (i / blockCount) * Math.PI * 2 + (i % 3) * 0.08;
@@ -669,13 +669,13 @@ export const Scene3DBackground = ({
     // Instanced stylized roadside trees (trunk + foliage canopy)
     const treeCount = 26;
     const trunkGeo = regGeo(new THREE.CylinderGeometry(0.14, 0.2, 1.0, 8));
-    const trunkMat = regMat(new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 }));
+    const trunkMat = regMat(new THREE.MeshStandardMaterial({ color: 0x3a3f45, roughness: 0.9 }));
     const foliageGeo = regGeo(new THREE.DodecahedronGeometry(0.95, 1));
-    const foliageMat = regMat(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78 }));
+    const foliageMat = regMat(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82 }));
 
     const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, treeCount);
     const canopies = new THREE.InstancedMesh(foliageGeo, foliageMat, treeCount);
-    const leafColors = [0x60a5fa, 0x3b82f6, 0x2563eb, 0x34d399, 0x2dd4bf];
+    const leafColors = [0x1f3a2e, 0x244637, 0x2c5240, 0x4ade80, 0x2f3b36];
 
     for (let i = 0; i < treeCount; i++) {
       const t = (i + 0.35) / treeCount;
@@ -711,9 +711,9 @@ export const Scene3DBackground = ({
     const particleGeo = regGeo(new THREE.OctahedronGeometry(0.16, 0));
     const particleMat = regMat(
       new THREE.MeshBasicMaterial({
-        color: 0x3b82f6,
+        color: 0xffd21f,
         transparent: true,
-        opacity: 0.42,
+        opacity: 0.35,
       })
     );
     const particles = new THREE.InstancedMesh(particleGeo, particleMat, particleCount);
@@ -732,7 +732,7 @@ export const Scene3DBackground = ({
     pulseRingGeo.rotateX(-Math.PI / 2);
     const pulseRingMat = regMat(
       new THREE.MeshBasicMaterial({
-        color: 0x1d4ed8,
+        color: 0xffd21f,
         transparent: true,
         opacity: 0,
         depthWrite: false,

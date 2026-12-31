@@ -7,7 +7,7 @@ export const SafeImage = ({ src, alt, className = '', fallbackLabel }) => {
   if (!src || failed) {
     return (
       <div
-        className={`flex items-center justify-center bg-slate-100 text-slate-500 font-semibold ${className}`}
+        className={`flex items-center justify-center bg-[#252A2E] text-[#FFD21F] border border-[#2C3237] font-mono font-bold ${className}`}
         role="img"
         aria-label={alt}
       >

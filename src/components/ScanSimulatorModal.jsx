@@ -148,18 +148,18 @@ export const ScanSimulatorModal = ({ student, route, action, initialMethod = 'RF
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#0F2957]/45 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#080A0C]/80 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="scan-sim-heading"
     >
-      <div className="bg-white rounded-2xl border border-[#DCE7F7] shadow-2xl max-w-md w-full overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#EBF2FC] flex items-center justify-between bg-[#F8FBFF]">
+      <div className="bg-[#1B1F22] rounded-2xl border border-[#2C3237] shadow-2xl max-w-md w-full overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#2C3237] flex items-center justify-between bg-[#111416]">
           <div>
-            <h3 id="scan-sim-heading" className="font-display text-base font-bold text-[#0F2957]">
+            <h3 id="scan-sim-heading" className="font-display text-xl font-bold uppercase tracking-wide text-[#F5F5F2]">
               {meta.title}
             </h3>
-            <p className="text-xs text-[#5B7399] mt-0.5">
+            <p className="font-mono text-[11px] text-[#9A9FA3] mt-0.5">
               {student.name} · {action === 'boarded' ? 'Boarding Verification' : 'Exit Verification'}
             </p>
           </div>
@@ -168,15 +168,15 @@ export const ScanSimulatorModal = ({ student, route, action, initialMethod = 'RF
               type="button"
               onClick={toggleSound}
               aria-label={soundEnabled ? 'Mute scanner sound' : 'Unmute scanner sound'}
-              className="p-2 rounded-lg text-[#334E7B] hover:bg-[#EBF2FC] transition-colors"
+              className="p-2 rounded-lg text-[#9A9FA3] hover:bg-[#252A2E] transition-colors"
             >
-              {soundEnabled ? <Volume2 className="w-4 h-4 text-[#1D4ED8]" /> : <VolumeX className="w-4 h-4 text-[#5B7399]" />}
+              {soundEnabled ? <Volume2 className="w-4 h-4 text-[#FFD21F]" /> : <VolumeX className="w-4 h-4 text-[#9A9FA3]" />}
             </button>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close scanner"
-              className="p-2 rounded-lg text-[#5B7399] hover:text-[#0F2957] hover:bg-[#EBF2FC]"
+              className="p-2 rounded-lg text-[#9A9FA3] hover:text-[#F5F5F2] hover:bg-[#252A2E] transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -198,10 +198,10 @@ export const ScanSimulatorModal = ({ student, route, action, initialMethod = 'RF
                     setPhase('idle');
                     setProgress(0);
                   }}
-                  className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors ${
+                  className={`px-2 py-1.5 rounded-lg font-mono text-[11px] font-bold uppercase tracking-wide border transition-colors ${
                     active
-                      ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
-                      : 'bg-[#F6F9FE] text-[#334E7B] border-[#DCE7F7] hover:bg-[#EFF6FF]'
+                      ? 'bg-[#FFD21F] text-[#080A0C] border-[#FFD21F]'
+                      : 'bg-[#252A2E] text-[#9A9FA3] border-[#2C3237] hover:text-[#F5F5F2] hover:border-[#4B535A]'
                   }`}
                 >
                   {m.split(' ')[0]}
@@ -211,13 +211,13 @@ export const ScanSimulatorModal = ({ student, route, action, initialMethod = 'RF
           </div>
 
           {/* Animated Reader Viewport */}
-          <div className="relative rounded-2xl border border-[#DCE7F7] bg-gradient-to-b from-[#F8FBFF] to-[#EBF3FE] py-8 px-4 flex flex-col items-center justify-center overflow-hidden min-h-[190px]">
+          <div className="relative rounded-2xl border border-[#2C3237] bg-gradient-to-b from-[#111416] to-[#080A0C] py-8 px-4 flex flex-col items-center justify-center overflow-hidden min-h-[190px]">
             {/* Ripple rings for RFID during scan */}
             {phase === 'scanning' && method === 'RFID Card' && (
               <>
-                <span className="absolute w-24 h-24 rounded-full border-2 border-[#1D4ED8]/50 animate-nfc-ripple" aria-hidden="true" />
+                <span className="absolute w-24 h-24 rounded-full border-2 border-[#FFD21F]/55 animate-nfc-ripple" aria-hidden="true" />
                 <span
-                  className="absolute w-24 h-24 rounded-full border-2 border-[#3B82F6]/45 animate-nfc-ripple"
+                  className="absolute w-24 h-24 rounded-full border-2 border-[#FFD21F]/35 animate-nfc-ripple"
                   style={{ animationDelay: '0.45s' }}
                   aria-hidden="true"
                 />
@@ -228,10 +228,10 @@ export const ScanSimulatorModal = ({ student, route, action, initialMethod = 'RF
             <div
               className={`relative w-24 h-24 rounded-2xl border-2 flex items-center justify-center overflow-hidden transition-colors ${
                 phase === 'verified'
-                  ? 'bg-emerald-50 border-emerald-500 text-emerald-700 animate-scan-pop'
+                  ? 'bg-[#10241A] border-[#4ADE80] text-[#4ADE80] animate-scan-pop'
                   : phase === 'mismatch'
-                    ? 'bg-amber-50 border-amber-500 text-amber-700'
-                    : 'bg-white border-[#1D4ED8] text-[#1D4ED8] shadow-sm'
+                    ? 'bg-[#2A1010] border-[#F04444] text-[#F04444]'
+                    : 'bg-[#1B1F22] border-[#FFD21F] text-[#FFD21F]'
               }`}
             >
               {phase === 'verified' ? (
@@ -243,7 +243,7 @@ export const ScanSimulatorModal = ({ student, route, action, initialMethod = 'RF
               {/* Optical scan sweep line for Fingerprint / Face Match */}
               {phase === 'scanning' && (method === 'Fingerprint' || method === 'Face Match') && (
                 <div className="absolute inset-x-0 top-0 bottom-0 pointer-events-none">
-                  <div className="w-full h-1 bg-[#1D4ED8] shadow-[0_0_12px_#1D4ED8] animate-scan-line" />
+                  <div className="w-full h-1 bg-[#FFD21F] shadow-[0_0_14px_#FFD21F] animate-scan-line" />
                 </div>
               )}
             </div>
@@ -252,10 +252,10 @@ export const ScanSimulatorModal = ({ student, route, action, initialMethod = 'RF
               <div
                 className={`text-sm font-bold ${
                   phase === 'verified'
-                    ? 'text-emerald-800'
+                    ? 'text-[#4ADE80]'
                     : phase === 'mismatch'
-                      ? 'text-amber-800'
-                      : 'text-[#0F2957]'
+                      ? 'text-[#F04444]'
+                      : 'text-[#F5F5F2]'
                 }`}
               >
                 {phase === 'verified'
@@ -266,7 +266,7 @@ export const ScanSimulatorModal = ({ student, route, action, initialMethod = 'RF
                       ? meta.scanningLabel
                       : meta.prompt}
               </div>
-              <div className="text-[11px] text-[#5B7399] font-mono mt-1 tabular-nums">
+              <div className="text-[11px] text-[#9A9FA3] font-mono mt-1 tabular-nums">
                 {idRef} · {stop?.name ?? 'Assigned Stop'}
               </div>
             </div>
@@ -274,18 +274,28 @@ export const ScanSimulatorModal = ({ student, route, action, initialMethod = 'RF
 
           {/* Scan Progress Bar */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] font-medium text-[#334E7B]">
+            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wide text-[#9A9FA3]">
               <span>{phase === 'verified' ? 'Synced to Parents & School' : 'Reader Signal Strength'}</span>
-              <span className="font-mono font-semibold text-[#1D4ED8] tabular-nums">{progress}%</span>
+              <span
+                className={`font-bold tabular-nums ${
+                  phase === 'verified'
+                    ? 'text-[#4ADE80]'
+                    : phase === 'mismatch'
+                      ? 'text-[#F04444]'
+                      : 'text-[#FFD21F]'
+                }`}
+              >
+                {progress}%
+              </span>
             </div>
-            <div className="h-2 bg-[#E6EFFC] rounded-full overflow-hidden">
+            <div className="h-2 bg-[#111416] rounded-full overflow-hidden border border-[#2C3237]">
               <div
                 className={`h-full rounded-full transition-all duration-150 ${
                   phase === 'verified'
-                    ? 'bg-emerald-600'
+                    ? 'bg-[#4ADE80]'
                     : phase === 'mismatch'
-                      ? 'bg-amber-500'
-                      : 'bg-[#1D4ED8]'
+                      ? 'bg-[#F04444]'
+                      : 'bg-[#FFD21F]'
                 }`}
                 style={{ width: `${progress}%` }}
               />
@@ -293,14 +303,14 @@ export const ScanSimulatorModal = ({ student, route, action, initialMethod = 'RF
           </div>
 
           {/* Student safety & credential snapshot */}
-          <div className="grid grid-cols-2 gap-2.5 text-xs bg-[#F6F9FE] border border-[#DCE7F7] rounded-xl p-3">
+          <div className="grid grid-cols-2 gap-2.5 text-xs bg-[#111416] border border-[#2C3237] rounded-xl p-3">
             <div>
-              <div className="text-[#5B7399]">Credential Verified</div>
-              <div className="font-mono font-semibold text-[#0F2957] mt-0.5">{idRef}</div>
+              <div className="font-mono text-[10px] uppercase tracking-wide text-[#9A9FA3]">Credential Verified</div>
+              <div className="font-mono font-semibold text-[#F5F5F2] mt-0.5">{idRef}</div>
             </div>
             <div>
-              <div className="text-[#5B7399]">Blood Group</div>
-              <div className="font-semibold text-[#0F2957] mt-0.5">{student.bloodGroup ?? 'Not recorded'}</div>
+              <div className="font-mono text-[10px] uppercase tracking-wide text-[#9A9FA3]">Blood Group</div>
+              <div className="font-mono font-bold text-[#FFD21F] mt-0.5">{student.bloodGroup ?? 'Not recorded'}</div>
             </div>
           </div>
 
@@ -308,21 +318,21 @@ export const ScanSimulatorModal = ({ student, route, action, initialMethod = 'RF
             <div
               role="status"
               aria-live="polite"
-              className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs"
+              className="flex items-center justify-between gap-3 rounded-xl border border-[#4ADE80]/45 bg-[#10241A] px-3.5 py-2.5 text-xs"
             >
               <div className="flex items-center gap-2 min-w-0">
-                <Volume2 className={`w-4 h-4 shrink-0 ${soundEnabled ? 'text-emerald-700' : 'text-[#5B7399]'}`} />
+                <Volume2 className={`w-4 h-4 shrink-0 ${soundEnabled ? 'text-[#4ADE80]' : 'text-[#9A9FA3]'}`} />
                 <div className="min-w-0">
-                  <div className="text-[10px] font-bold uppercase tracking-wide text-emerald-800">
+                  <div className="font-mono text-[10px] font-bold uppercase tracking-wide text-[#4ADE80]">
                     {soundEnabled ? 'Voice Announcement' : 'Announcement Muted'}
                   </div>
-                  <div className="font-semibold text-[#0F2957] truncate">“{announcementText}”</div>
+                  <div className="font-semibold text-[#F5F5F2] truncate">“{announcementText}”</div>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => speakAnnouncement(true)}
-                className="shrink-0 px-2.5 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-800 font-semibold hover:bg-emerald-100 transition-colors"
+                className="shrink-0 px-2.5 py-1.5 rounded-lg bg-[#252A2E] border border-[#4ADE80]/40 text-[#4ADE80] font-mono text-[10px] font-bold uppercase hover:bg-[#163424] transition-colors"
               >
                 Replay
               </button>
@@ -336,7 +346,7 @@ export const ScanSimulatorModal = ({ student, route, action, initialMethod = 'RF
                 <button
                   type="button"
                   onClick={() => startScan(true)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#334E7B] hover:bg-[#F3F7FD] rounded-lg"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 font-mono text-[11px] font-bold uppercase text-[#9A9FA3] hover:text-[#F5F5F2] hover:bg-[#252A2E] rounded-lg transition-colors"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   Test Retry Alert
@@ -344,7 +354,7 @@ export const ScanSimulatorModal = ({ student, route, action, initialMethod = 'RF
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg"
+                  className="px-5 py-2 font-mono text-[11px] font-bold uppercase tracking-wide text-[#080A0C] bg-[#4ADE80] hover:bg-[#38C86E] rounded-lg transition-colors"
                 >
                   Done
                 </button>
@@ -355,7 +365,7 @@ export const ScanSimulatorModal = ({ student, route, action, initialMethod = 'RF
                   type="button"
                   onClick={() => startScan(true)}
                   disabled={phase === 'scanning'}
-                  className="px-3 py-2 text-xs font-medium text-amber-800 hover:bg-amber-50 rounded-lg disabled:opacity-50"
+                  className="px-3 py-2 font-mono text-[11px] font-bold uppercase text-[#F04444] hover:bg-[#2A1010] rounded-lg disabled:opacity-50 transition-colors"
                 >
                   Simulate Misread
                 </button>
@@ -363,7 +373,7 @@ export const ScanSimulatorModal = ({ student, route, action, initialMethod = 'RF
                   type="button"
                   onClick={() => startScan(false)}
                   disabled={phase === 'scanning'}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 font-mono text-[11px] font-bold uppercase tracking-wide text-[#080A0C] bg-[#FFD21F] hover:bg-[#E6BC10] rounded-lg disabled:opacity-60 transition-colors"
                 >
                   <Icon className="w-3.5 h-3.5" />
                   {phase === 'scanning' ? 'Scanning...' : phase === 'mismatch' ? 'Retry Scan' : 'Start Scan'}

@@ -411,5 +411,30 @@ export function playForumChime(forumRole, enabled = true) {
   });
 }
 
+export function playPushNotificationChime(stage = 'approaching', enabled = true) {
+  if (!enabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
 
+  if (stage === 'delayed') {
+    playTone(ctx, { freq: 523.25, startOffset: 0, duration: 0.14, gain: 0.07, type: 'triangle' });
+    playTone(ctx, { freq: 392.0, startOffset: 0.16, duration: 0.22, gain: 0.07, type: 'triangle' });
+    return;
+  }
 
+  if (stage === 'arrived') {
+    playTone(ctx, { freq: 880, startOffset: 0, duration: 0.12, gain: 0.08, type: 'sine' });
+    playTone(ctx, { freq: 1174.66, startOffset: 0.13, duration: 0.24, gain: 0.09, type: 'sine' });
+    return;
+  }
+
+  if (stage === 'boarded') {
+    playTone(ctx, { freq: 659.25, startOffset: 0, duration: 0.12, gain: 0.07, type: 'sine' });
+    playTone(ctx, { freq: 987.77, startOffset: 0.11, duration: 0.24, gain: 0.08, type: 'sine' });
+    return;
+  }
+
+  // Soft mobile double-ping for approaching bus arrival alert
+  playTone(ctx, { freq: 740, startOffset: 0, duration: 0.1, gain: 0.06, type: 'sine' });
+  playTone(ctx, { freq: 987.77, startOffset: 0.12, duration: 0.2, gain: 0.07, type: 'sine' });
+}

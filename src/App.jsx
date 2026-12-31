@@ -73,7 +73,7 @@ const AppShell = () => {
   }, []);
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-[#DDEAFC] text-[#0F2957]">
+    <div className="relative min-h-screen flex flex-col bg-[#080A0C] text-[#F5F5F2]">
       {/* Persistent interactive Three.js 3D background running across the entire app */}
       <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
         {bg3dEnabled ? (
@@ -85,23 +85,23 @@ const AppShell = () => {
               simulationRunning={simulationRunning}
             />
             {!showIntro && (
-              <div className="absolute inset-0 bg-gradient-to-b from-[#EEF5FF]/42 via-[#F3F7FD]/28 to-[#E6EFFC]/48" />
+              <div className="absolute inset-0 bg-gradient-to-b from-[#080A0C]/68 via-[#080A0C]/48 to-[#080A0C]/78" />
             )}
           </>
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-[#EEF5FF] via-[#F3F7FD] to-[#E6EFFC]" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#080A0C] via-[#111416] to-[#1B1F22]" />
         )}
       </div>
 
       {mapsQuotaExceeded && (
-        <div className="relative z-50 bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 shadow-sm">
+        <div className="relative z-50 bg-[#1B1F22] border-b border-[#FFD21F]/40 text-[#F5F5F2] px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 shadow-sm">
           <span>
             Google Maps Platform quota reached. If you are the app owner, visit{' '}
             <a
               href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline font-semibold text-amber-950 hover:text-amber-800"
+              className="underline font-semibold text-[#FFD21F] hover:text-[#FFE05A]"
             >
               maps developer site
             </a>{' '}
@@ -123,16 +123,16 @@ const AppShell = () => {
 
       {!showIntro && (
         <>
-      <header className="sticky top-0 z-30 bg-white/92 border-b border-[#DCE7F7] shadow-xs">
+      <header className="sticky top-0 z-30 bg-[#111416]/94 border-b border-[#2C3237] shadow-md">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
           <button
             type="button"
             onClick={() => {
               if (role !== 'parents') enterForum('parents');
             }}
-            className="font-display text-lg font-bold tracking-tight text-[#1D4ED8] whitespace-nowrap shrink-0"
+            className="font-display text-3xl font-extrabold tracking-wide uppercase text-[#FFD21F] whitespace-nowrap shrink-0 leading-none"
           >
-            TrackIT
+            Track<span className="text-[#F5F5F2]">IT</span>
           </button>
 
           <nav className="hidden md:flex items-center gap-8" aria-label="Primary stakeholder views">
@@ -146,10 +146,10 @@ const AppShell = () => {
                     if (role !== item.id) enterForum(item.id);
                   }}
                   aria-current={active ? 'page' : undefined}
-                  className={`py-1 text-sm font-medium whitespace-nowrap shrink-0 transition-colors border-b-2 ${
+                  className={`font-mono py-1 text-xs font-semibold uppercase tracking-wider whitespace-nowrap shrink-0 transition-colors border-b-2 ${
                     active
-                      ? 'text-[#1D4ED8] border-[#1D4ED8]'
-                      : 'text-[#334E7B] border-transparent hover:text-[#0F2957]'
+                      ? 'text-[#FFD21F] border-[#FFD21F]'
+                      : 'text-[#9A9FA3] border-transparent hover:text-[#F5F5F2]'
                   }`}
                 >
                   {item.label}
@@ -165,10 +165,10 @@ const AppShell = () => {
               aria-pressed={bg3dEnabled}
               aria-label={bg3dEnabled ? 'Disable 3D background' : 'Enable 3D background'}
               title={bg3dEnabled ? '3D background ON (click for static mode)' : '3D background OFF (click to enable 3D)'}
-              className={`inline-flex items-center justify-center gap-1.5 px-2.5 h-[38px] rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap ${
+              className={`font-mono inline-flex items-center justify-center gap-1.5 px-2.5 h-[38px] rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap ${
                 bg3dEnabled
-                  ? 'bg-[#EFF6FF] text-[#1D4ED8] border-[#C9DCF8] hover:bg-[#DBEAFE]'
-                  : 'bg-white text-[#5B7399] border-[#DCE7F7] hover:bg-[#F3F7FD]'
+                  ? 'bg-[#252A2E] text-[#FFD21F] border-[#FFD21F]/40 hover:border-[#FFD21F]'
+                  : 'bg-[#1B1F22] text-[#9A9FA3] border-[#2C3237] hover:text-[#F5F5F2]'
               }`}
             >
               <Box className="w-4 h-4 shrink-0" />
@@ -182,8 +182,8 @@ const AppShell = () => {
               title={soundEnabled ? 'Sound alerts ON' : 'Sound alerts OFF'}
               className={`inline-flex items-center justify-center w-[38px] h-[38px] rounded-lg border transition-colors ${
                 soundEnabled
-                  ? 'bg-[#EFF6FF] text-[#1D4ED8] border-[#C9DCF8] hover:bg-[#DBEAFE]'
-                  : 'bg-white text-[#5B7399] border-[#DCE7F7] hover:bg-[#F3F7FD]'
+                  ? 'bg-[#252A2E] text-[#FFD21F] border-[#FFD21F]/40 hover:border-[#FFD21F]'
+                  : 'bg-[#1B1F22] text-[#9A9FA3] border-[#2C3237] hover:text-[#F5F5F2]'
               }`}
             >
               {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
@@ -192,7 +192,7 @@ const AppShell = () => {
               type="button"
               onClick={() => setSimulationRunning(!simulationRunning)}
               aria-pressed={simulationRunning}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[38px] shadow-xs shadow-[#1D4ED8]/20"
+              className="font-mono inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-[#080A0C] bg-[#FFD21F] hover:bg-[#E6BC10] rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[38px]"
             >
               {simulationRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
               {simulationRunning ? 'Pause Live' : 'Resume Live'}
@@ -201,7 +201,7 @@ const AppShell = () => {
         </div>
 
         <nav
-          className="md:hidden border-t border-[#E6EFFC] px-3 py-1.5 flex items-center justify-around bg-white"
+          className="md:hidden border-t border-[#2C3237] px-3 py-1.5 flex items-center justify-around bg-[#111416]"
           aria-label="Mobile stakeholder views"
         >
           {NAV_ITEMS.map((item) => {
@@ -214,8 +214,8 @@ const AppShell = () => {
                   if (role !== item.id) enterForum(item.id);
                 }}
                 aria-current={active ? 'page' : undefined}
-                className={`px-4 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 ${
-                  active ? 'bg-[#EFF6FF] text-[#1D4ED8]' : 'text-[#334E7B]'
+                className={`font-mono px-4 py-1.5 text-xs font-semibold uppercase tracking-wide rounded-md whitespace-nowrap shrink-0 ${
+                  active ? 'bg-[#252A2E] text-[#FFD21F]' : 'text-[#9A9FA3]'
                 }`}
               >
                 {item.label}
@@ -231,14 +231,14 @@ const AppShell = () => {
         {role === 'drivers' && <DriverView />}
       </main>
 
-      <footer className="relative z-10 border-t border-[#DCE7F7] bg-white/92 mt-auto">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#5B7399]">
+      <footer className="relative z-10 border-t border-[#2C3237] bg-[#111416]/94 mt-auto">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#9A9FA3]">
           <span>TrackIT · RFID & Biometrics, fuel-optimal routing, and Sickness / SOS / Accident alerts.</span>
-          <div className="flex items-center gap-4 self-start sm:self-center">
+          <div className="flex items-center gap-4 self-start sm:self-center font-mono">
             <button
               type="button"
               onClick={() => setShowIntro(true)}
-              className="inline-flex items-center gap-1.5 text-[#1D4ED8] hover:text-[#1E40AF] font-medium whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 text-[#FFD21F] hover:text-[#FFE05A] font-medium whitespace-nowrap"
             >
               <Play className="w-3 h-3" />
               Replay intro
@@ -246,7 +246,7 @@ const AppShell = () => {
             <button
               type="button"
               onClick={resetDemoData}
-              className="inline-flex items-center gap-1.5 text-[#334E7B] hover:text-[#0F2957] font-medium whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 text-[#9A9FA3] hover:text-[#F5F5F2] font-medium whitespace-nowrap"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset demo data
@@ -261,14 +261,14 @@ const AppShell = () => {
         <div
           role="status"
           aria-live="polite"
-          className={`fixed bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 sm:max-w-sm rounded-xl border shadow-lg px-4 py-3 flex items-center justify-between gap-3 text-xs font-medium ${
+          className={`fixed bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 sm:max-w-sm rounded-xl border shadow-2xl px-4 py-3 flex items-center justify-between gap-3 text-xs font-medium ${
             toastMessage.tone === 'critical'
-              ? 'bg-red-950 text-white border-red-800'
+              ? 'bg-[#2A1010] text-[#F5F5F2] border-[#F04444]'
               : toastMessage.tone === 'warning'
-                ? 'bg-amber-950 text-amber-50 border-amber-800'
+                ? 'bg-[#252A2E] text-[#FFD21F] border-[#FFD21F]/60'
                 : toastMessage.tone === 'success'
-                  ? 'bg-[#0F2957] text-white border-[#1D4ED8]'
-                  : 'bg-[#1D4ED8] text-white border-[#1E40AF]'
+                  ? 'bg-[#10241A] text-[#4ADE80] border-[#4ADE80]/60'
+                  : 'bg-[#252A2E] text-[#F5F5F2] border-[#3A4249]'
           }`}
         >
           <span>{toastMessage.text}</span>

@@ -7,8 +7,8 @@ const FORUM_META = {
     badge: 'TrackIT · Parents',
     title: 'Parents Forum',
     subtitle: 'Verified biometric boarding updates, live fuel-optimized bus tracking, and instant emergency alerts.',
-    accentBg: 'bg-[#1D4ED8]',
-    accentSoft: 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1D4ED8]',
+    accentBg: 'bg-[#FFD21F] text-[#080A0C]',
+    accentSoft: 'bg-[#252A2E] border-[#FFD21F]/40 text-[#FFD21F]',
     icon: ShieldCheck,
     highlights: ['Live Boarding Voice Alerts', 'Skip-Stop Route Updates', 'Accident Siren & SOS'],
   },
@@ -16,8 +16,8 @@ const FORUM_META = {
     badge: 'TrackIT · Schools',
     title: 'Schools Control Room',
     subtitle: 'Unified oversight across active buses, automated fuel savings, and multi-stage alert escalation.',
-    accentBg: 'bg-[#0F2957]',
-    accentSoft: 'bg-[#EFF6FF] border-[#BFDBFE] text-[#0F2957]',
+    accentBg: 'bg-[#FFD21F] text-[#080A0C]',
+    accentSoft: 'bg-[#252A2E] border-[#FFD21F]/40 text-[#FFD21F]',
     icon: Building2,
     highlights: ['All-Route Live Fleet Map', 'Fuel, Cost & CO₂ Analytics', 'L1–L4 Alert Escalation'],
   },
@@ -25,8 +25,8 @@ const FORUM_META = {
     badge: 'TrackIT · Driver',
     title: 'Driver Console',
     subtitle: 'Simplified student boarding scanner, auto-optimized pickup sequence, and one-tap emergency dispatch.',
-    accentBg: 'bg-[#1E40AF]',
-    accentSoft: 'bg-[#EFF6FF] border-[#93C5FD] text-[#1E40AF]',
+    accentBg: 'bg-[#FFD21F] text-[#080A0C]',
+    accentSoft: 'bg-[#252A2E] border-[#FFD21F]/40 text-[#FFD21F]',
     icon: Bus,
     highlights: ['RFID & Biometric Scanner', 'Auto-Skipped Empty Stops', 'One-Tap Sickness / SOS'],
   },
@@ -93,28 +93,28 @@ export const ForumIntroOverlay = ({ role, onComplete }) => {
       aria-modal="true"
       aria-labelledby="forum-intro-title"
       data-testid="forum-intro-overlay"
-      className={`fixed inset-0 z-40 flex flex-col items-center justify-center px-4 py-8 bg-[#EAF2FE]/72 transition-opacity duration-400 ${
+      className={`fixed inset-0 z-40 flex flex-col items-center justify-center px-4 py-8 bg-[#080A0C]/82 transition-opacity duration-400 ${
         exiting ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
-      <div className="w-full max-w-[620px] rounded-2xl bg-white/94 border border-[#DCE7F7] shadow-2xl p-6 sm:p-8 text-center space-y-6">
+      <div className="w-full max-w-[640px] rounded-2xl bg-[#1B1F22]/96 border border-[#2C3237] shadow-2xl p-6 sm:p-8 text-center space-y-6">
         <div className="flex flex-col items-center gap-3">
-          <div className={`w-14 h-14 rounded-2xl ${meta.accentBg} text-white flex items-center justify-center shadow-lg shadow-[#1D4ED8]/25`}>
+          <div className={`w-14 h-14 rounded-2xl ${meta.accentBg} flex items-center justify-center shadow-lg`}>
             <Icon className="w-7 h-7" />
           </div>
 
-          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border ${meta.accentSoft}`}>
+          <span className={`font-mono inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11px] font-semibold uppercase tracking-wider border ${meta.accentSoft}`}>
             {meta.badge}
           </span>
 
           <h2
             id="forum-intro-title"
-            className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0F2957]"
+            className="font-display text-4xl sm:text-5xl font-extrabold tracking-wide uppercase text-[#F5F5F2] leading-none"
           >
             {meta.title}
           </h2>
 
-          <p className="text-xs sm:text-sm text-[#334E7B] max-w-md leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#9A9FA3] max-w-md leading-relaxed">
             {meta.subtitle}
           </p>
         </div>
@@ -123,9 +123,9 @@ export const ForumIntroOverlay = ({ role, onComplete }) => {
           {meta.highlights.map((item) => (
             <div
               key={item}
-              className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#F6F9FE] border border-[#DCE7F7] text-[11px] font-semibold text-[#0F2957]"
+              className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#252A2E] border border-[#2C3237] text-[11px] font-medium text-[#F5F5F2]"
             >
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#1D4ED8] shrink-0" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#4ADE80] shrink-0" />
               <span>{item}</span>
             </div>
           ))}
@@ -140,25 +140,25 @@ export const ForumIntroOverlay = ({ role, onComplete }) => {
           aria-valuenow={progress}
           className="text-left"
         >
-          <div className="flex items-center justify-between text-[11px] text-[#334E7B] mb-1">
+          <div className="flex items-center justify-between text-[11px] text-[#9A9FA3] mb-1 font-mono">
             <span className="font-medium">
               {progress < 100 ? `Preparing ${meta.title}...` : `Welcome to ${meta.title}`}
             </span>
-            <span className="font-mono font-semibold text-[#1D4ED8] tabular-nums">{progress}%</span>
+            <span className="font-bold text-[#FFD21F] tabular-nums">{progress}%</span>
           </div>
 
           <div className="relative pt-9 pointer-events-none select-none">
-            <div className="relative h-3 bg-[#E6EFFC] border border-[#C9DCF8] rounded-full overflow-hidden shadow-inner">
+            <div className="relative h-3 bg-[#111416] border border-[#2C3237] rounded-full overflow-hidden">
               <div
-                className="absolute inset-y-0 left-0 w-[calc(100%+64px)] flex items-center animate-road-dash opacity-55"
+                className="absolute inset-y-0 left-0 w-[calc(100%+64px)] flex items-center animate-road-dash opacity-45"
                 aria-hidden="true"
               >
                 {Array.from({ length: 28 }).map((_, idx) => (
-                  <span key={idx} className="w-5 h-[2px] bg-[#93B8F2] mr-4 rounded-full shrink-0" />
+                  <span key={idx} className="w-5 h-[2px] bg-[#9A9FA3] mr-4 rounded-full shrink-0" />
                 ))}
               </div>
               <div
-                className="absolute inset-y-0 left-0 bg-gradient-to-r from-[#1E40AF] via-[#1D4ED8] to-[#3B82F6] transition-transform duration-100 ease-linear rounded-full"
+                className="absolute inset-y-0 left-0 bg-gradient-to-r from-[#D9AF0E] via-[#FFD21F] to-[#FFE05A] transition-transform duration-100 ease-linear rounded-full"
                 style={{
                   width: '100%',
                   transformOrigin: 'left center',
@@ -184,7 +184,7 @@ export const ForumIntroOverlay = ({ role, onComplete }) => {
           <button
             type="button"
             onClick={handleSkip}
-            className="text-xs font-medium text-[#5B7399] hover:text-[#1D4ED8] transition-colors"
+            className="font-mono text-xs font-medium text-[#9A9FA3] hover:text-[#FFD21F] transition-colors uppercase tracking-wider"
           >
             Skip intro
           </button>

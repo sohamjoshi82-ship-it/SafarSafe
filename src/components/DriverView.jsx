@@ -73,12 +73,12 @@ export const DriverView = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-[#5B7399]">Driver Console · Simplified Operations</p>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0F2957] mt-0.5">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#9A9FA3]">Driver Console · Simplified Operations</p>
+          <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-wide uppercase text-[#F5F5F2] leading-none mt-1">
             {driver?.name ?? 'Assigned Driver'}
           </h1>
-          <p className="text-xs text-[#334E7B] mt-1">
-            Route {route.code} · {route.vehicleNumber} · {route.name}
+          <p className="font-mono text-xs text-[#9A9FA3] mt-1.5">
+            Route <span className="text-[#FFD21F] font-semibold">{route.code}</span> · {route.vehicleNumber} · {route.name}
           </p>
         </div>
 
@@ -86,7 +86,7 @@ export const DriverView = () => {
           aria-label="Select driver route"
           value={route.id}
           onChange={(e) => setSelectedDriverRouteId(e.target.value)}
-          className="border border-[#C9DCF8] bg-white rounded-lg px-3.5 py-2 text-xs font-semibold text-[#0F2957]"
+          className="font-mono border border-[#2C3237] bg-[#1B1F22] rounded-lg px-3.5 py-2 text-xs font-semibold text-[#F5F5F2]"
         >
           {routes.map((r) => (
             <option key={r.id} value={r.id}>
@@ -96,7 +96,7 @@ export const DriverView = () => {
         </select>
       </div>
 
-      <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4">
+      <div className="bg-[#1B1F22]/92 border border-[#2C3237] rounded-xl p-4">
         <SchoolBusProgressBar
           percent={Math.round(route.progress * 100)}
           label={`${route.code} Live Fuel-Optimized Route (${opt.activeStops.length} active · ${opt.skippedStops.length} skipped)`}
@@ -110,27 +110,27 @@ export const DriverView = () => {
         />
       </div>
 
-      <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 space-y-3">
+      <div className="bg-[#1B1F22]/92 border border-[#2C3237] rounded-xl p-4 space-y-3">
         <div>
-          <h2 className="text-base font-semibold text-[#0F2957]">Instant Parent Emergency Alerts</h2>
-          <p className="text-xs text-[#5B7399]">One tap notifies all parents on {route.code} and the school control room with live GPS coordinates.</p>
+          <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[#F5F5F2]">Instant Parent Emergency Alerts</h2>
+          <p className="text-xs text-[#9A9FA3]">One tap notifies all parents on {route.code} and the school control room with live GPS coordinates.</p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono">
           <button
             type="button"
             onClick={() => {
               setAlertStudentId(routeStudents[0]?.id ?? '');
               setAlertModal('sickness');
             }}
-            className="flex items-center justify-center gap-2.5 py-4 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 text-amber-950 font-semibold text-sm transition-colors"
+            className="flex items-center justify-center gap-2.5 py-4 px-4 rounded-xl bg-[#FFD21F] hover:bg-[#E6BC10] border border-[#FFD21F] text-[#080A0C] font-bold text-sm uppercase tracking-wide transition-colors"
           >
-            <HeartPulse className="w-5 h-5 text-amber-700" />
+            <HeartPulse className="w-5 h-5" />
             Report Sickness
           </button>
           <button
             type="button"
             onClick={() => setAlertModal('sos')}
-            className="flex items-center justify-center gap-2.5 py-4 px-4 rounded-xl bg-red-600 hover:bg-red-700 border-2 border-red-700 text-white font-semibold text-sm shadow-sm transition-colors"
+            className="flex items-center justify-center gap-2.5 py-4 px-4 rounded-xl bg-[#F04444] hover:bg-[#DC2626] border border-[#F04444] text-white font-bold text-sm uppercase tracking-wide transition-colors"
           >
             <Siren className="w-5 h-5" />
             Trigger SOS
@@ -138,40 +138,40 @@ export const DriverView = () => {
           <button
             type="button"
             onClick={() => setAlertModal('accident')}
-            className="flex items-center justify-center gap-2.5 py-4 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-400 text-rose-950 font-semibold text-sm transition-colors"
+            className="flex items-center justify-center gap-2.5 py-4 px-4 rounded-xl bg-[#2A1010] hover:bg-[#3A1515] border border-[#F04444]/70 text-[#F5F5F2] font-bold text-sm uppercase tracking-wide transition-colors"
           >
-            <AlertTriangle className="w-5 h-5 text-rose-700" />
+            <AlertTriangle className="w-5 h-5 text-[#F04444]" />
             Report Accident
           </button>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-5 bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 space-y-4">
+        <div className="lg:col-span-5 bg-[#1B1F22]/92 border border-[#2C3237] rounded-xl p-4 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-[#0F2957]">Auto-Optimized Stop Order</h2>
-              <p className="text-xs text-[#5B7399]">Stops with all students absent are automatically bypassed.</p>
+              <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[#F5F5F2]">Auto-Optimized Stop Order</h2>
+              <p className="text-xs text-[#9A9FA3]">Stops with all students absent are automatically bypassed.</p>
             </div>
-            <Fuel className="w-5 h-5 text-emerald-600 shrink-0" />
+            <Fuel className="w-5 h-5 text-[#4ADE80] shrink-0" />
           </div>
 
           <div className="grid grid-cols-3 gap-2 text-center text-xs">
-            <div className="p-2.5 rounded-lg bg-[#F6F9FE] border border-[#E6EFFC]">
-              <div className="text-[#5B7399]">Distance</div>
-              <div className="font-display text-base font-bold text-[#0F2957] tabular-nums">
+            <div className="p-2.5 rounded-lg bg-[#252A2E] border border-[#2C3237]">
+              <div className="font-mono text-[10px] uppercase text-[#9A9FA3]">Distance</div>
+              <div className="font-display text-2xl font-bold text-[#F5F5F2] tabular-nums leading-none mt-1">
                 -{opt.distanceSavedKm.toFixed(1)} km
               </div>
             </div>
-            <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200">
-              <div className="text-emerald-800">Fuel Saved</div>
-              <div className="font-display text-base font-bold text-emerald-900 tabular-nums">
+            <div className="p-2.5 rounded-lg bg-[#10241A] border border-[#4ADE80]/35">
+              <div className="font-mono text-[10px] uppercase text-[#4ADE80]">Fuel Saved</div>
+              <div className="font-display text-2xl font-bold text-[#4ADE80] tabular-nums leading-none mt-1">
                 {opt.fuelSavedLitres.toFixed(2)} L
               </div>
             </div>
-            <div className="p-2.5 rounded-lg bg-[#F6F9FE] border border-[#E6EFFC]">
-              <div className="text-[#5B7399]">Cost Saved</div>
-              <div className="font-display text-base font-bold text-[#1D4ED8] tabular-nums">
+            <div className="p-2.5 rounded-lg bg-[#252A2E] border border-[#2C3237]">
+              <div className="font-mono text-[10px] uppercase text-[#9A9FA3]">Cost Saved</div>
+              <div className="font-display text-2xl font-bold text-[#FFD21F] tabular-nums leading-none mt-1">
                 {formatINR(opt.fuelCostSavedInr)}
               </div>
             </div>
@@ -185,10 +185,10 @@ export const DriverView = () => {
                   key={meta.stop.id}
                   className={`p-3 rounded-lg border flex items-center justify-between gap-2 text-xs ${
                     skipped
-                      ? 'bg-slate-50 border-slate-300 border-dashed text-slate-500'
+                      ? 'bg-[#111416] border-[#2C3237] border-dashed text-[#9A9FA3]'
                       : meta.status === 'school'
-                        ? 'bg-[#EFF6FF] border-[#93C5FD] text-[#0F2957]'
-                        : 'bg-white border-[#DCE7F7] text-[#0F2957]'
+                        ? 'bg-[#252A2E] border-[#FFD21F]/50 text-[#F5F5F2]'
+                        : 'bg-[#252A2E] border-[#2C3237] text-[#F5F5F2]'
                   }`}
                 >
                   <div>
@@ -196,14 +196,14 @@ export const DriverView = () => {
                       {meta.orderIndex !== null ? `#${meta.orderIndex + 1} · ` : ''}
                       {meta.stop.name}
                     </div>
-                    <div className="text-[11px] opacity-80 mt-0.5">
+                    <div className="text-[11px] text-[#9A9FA3] mt-0.5">
                       {meta.stop.area}
                       {meta.studentNames.length > 0 ? ` · ${meta.studentNames.join(', ')}` : ''}
                     </div>
                   </div>
                   <span
-                    className={`font-semibold whitespace-nowrap text-[11px] ${
-                      skipped ? 'text-amber-700' : 'text-[#1D4ED8]'
+                    className={`font-mono font-bold whitespace-nowrap text-[11px] ${
+                      skipped ? 'text-[#F04444]' : 'text-[#FFD21F]'
                     }`}
                   >
                     {skipped ? 'SKIPPED' : meta.stop.scheduledTime}
@@ -213,22 +213,22 @@ export const DriverView = () => {
             })}
           </div>
 
-          <div className="flex items-center justify-between text-[11px] text-[#5B7399] pt-2 border-t border-[#EBF2FC]">
-            <span className="inline-flex items-center gap-1">
-              <Leaf className="w-3.5 h-3.5 text-emerald-600" />
+          <div className="font-mono flex items-center justify-between text-[11px] text-[#9A9FA3] pt-2 border-t border-[#2C3237]">
+            <span className="inline-flex items-center gap-1 text-[#4ADE80]">
+              <Leaf className="w-3.5 h-3.5" />
               {opt.co2SavedKg.toFixed(2)} kg CO₂ avoided
             </span>
             <span className="tabular-nums">~{opt.timeSavedMinutes} min faster</span>
           </div>
         </div>
 
-        <div className="lg:col-span-7 bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="lg:col-span-7 bg-[#1B1F22]/92 border border-[#2C3237] rounded-xl p-4 space-y-4">
+          <div className="space-y-3">
             <div>
-              <h2 className="text-base font-semibold text-[#0F2957]">RFID & Biometric Student Scanner</h2>
-              <p className="text-xs text-[#5B7399]">Verify boarding/exit or mark a student absent to immediately re-optimize.</p>
+              <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[#F5F5F2]">RFID & Biometric Student Scanner</h2>
+              <p className="text-xs text-[#9A9FA3]">Verify boarding/exit or mark a student absent to immediately re-optimize.</p>
             </div>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-1.5 font-mono">
               {SCAN_METHODS.map((m) => {
                 const active = scanMethod === m.id;
                 return (
@@ -236,10 +236,10 @@ export const DriverView = () => {
                     key={m.id}
                     type="button"
                     onClick={() => setScanMethod(m.id)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 ${
                       active
-                        ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
-                        : 'bg-[#F6F9FE] text-[#334E7B] border-[#DCE7F7] hover:bg-[#EFF6FF]'
+                        ? 'bg-[#FFD21F] text-[#080A0C] border-[#FFD21F]'
+                        : 'bg-[#252A2E] text-[#9A9FA3] border-[#2C3237] hover:text-[#F5F5F2]'
                     }`}
                   >
                     {m.icon}
@@ -250,62 +250,62 @@ export const DriverView = () => {
             </div>
           </div>
 
-          <div className="divide-y divide-[#EBF2FC]">
+          <div className="divide-y divide-[#2C3237]">
             {routeStudents.map((stu) => {
               const stop = route.stops.find((s) => s.id === stu.stopId);
               const isAbsent = stu.attendanceStatus === 'on_leave';
               return (
                 <div key={stu.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <div className="text-sm font-semibold text-[#0F2957] flex items-center gap-2">
-                      <span>{stu.name}</span>
-                      <span className="text-xs font-normal text-[#5B7399]">
-                        Grade {stu.grade}-{stu.section}
+                    <div className="text-sm font-semibold text-[#F5F5F2]">
+                      {stu.name}{' '}
+                      <span className="text-xs font-normal text-[#9A9FA3]">
+                        · Grade {stu.grade}-{stu.section}
                       </span>
                     </div>
-                    <div className="text-[11px] text-[#5B7399] font-mono mt-0.5 tabular-nums">
+                    <div className="text-[11px] text-[#9A9FA3] font-mono mt-0.5 tabular-nums">
                       {stop?.name} · {stu.rfidTag} · {stu.biometricId}
                     </div>
-                    <div className="text-xs mt-1 font-medium">
+                    <div className="font-mono text-xs mt-1 font-medium">
                       {stu.attendanceStatus === 'boarded' && (
-                        <span className="inline-flex items-center gap-1 text-emerald-700">
+                        <span className="inline-flex items-center gap-1 text-[#4ADE80]">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           Boarded via {stu.lastScanMethod} ({stu.lastScanTime})
                         </span>
                       )}
                       {stu.attendanceStatus === 'alighted' && (
-                        <span className="text-[#1D4ED8]">Alighted ({stu.lastScanTime})</span>
+                        <span className="text-[#F5F5F2]">Alighted ({stu.lastScanTime})</span>
                       )}
                       {stu.attendanceStatus === 'on_leave' && (
-                        <span className="text-amber-700">Not going today ({stu.leaveReason})</span>
+                        <span className="text-[#FFD21F]">Not going today ({stu.leaveReason})</span>
                       )}
                       {stu.attendanceStatus === 'awaiting' && (
-                        <span className="text-[#5B7399]">Awaiting scan</span>
+                        <span className="text-[#9A9FA3]">Awaiting scan</span>
                       )}
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 shrink-0 font-mono">
                     {!isAbsent ? (
                       <>
                         <button
                           type="button"
                           onClick={() => setActiveScan({ student: stu, action: 'boarded' })}
-                          className="px-3 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg"
+                          className="px-3 py-2 text-xs font-bold text-[#080A0C] bg-[#FFD21F] hover:bg-[#E6BC10] rounded-lg"
                         >
                           Scan Board ({scanMethod.split(' ')[0]})
                         </button>
                         <button
                           type="button"
                           onClick={() => setActiveScan({ student: stu, action: 'alighted' })}
-                          className="px-3 py-2 text-xs font-semibold text-[#0F2957] bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#C9DCF8] rounded-lg"
+                          className="px-3 py-2 text-xs font-semibold text-[#F5F5F2] bg-[#252A2E] hover:bg-[#2F363C] border border-[#2C3237] rounded-lg"
                         >
                           Scan Exit
                         </button>
                         <button
                           type="button"
                           onClick={() => markStudentNotGoing(stu.id, 'Marked absent by driver', 'School Desk')}
-                          className="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-medium text-amber-800 hover:bg-amber-50 border border-amber-200 rounded-lg"
+                          className="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-medium text-[#FFD21F] hover:bg-[#252A2E] border border-[#FFD21F]/35 rounded-lg"
                           title="Mark not going and optimize route"
                         >
                           <UserX className="w-3.5 h-3.5" />
@@ -316,7 +316,7 @@ export const DriverView = () => {
                       <button
                         type="button"
                         onClick={() => restoreStudentGoing(stu.id, 'School Desk')}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#1D4ED8] bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#93C5FD] rounded-lg"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#4ADE80] bg-[#10241A] hover:bg-[#153022] border border-[#4ADE80]/40 rounded-lg"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                         Restore Student
@@ -331,24 +331,24 @@ export const DriverView = () => {
       </div>
 
       {alertModal && (
-        <div className="fixed inset-0 z-50 bg-[#0F2957]/40 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true">
-          <form onSubmit={handleDispatchAlert} className="bg-white rounded-2xl border border-[#DCE7F7] shadow-xl max-w-md w-full p-5 space-y-4">
+        <div className="fixed inset-0 z-50 bg-[#080A0C]/75 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+          <form onSubmit={handleDispatchAlert} className="bg-[#1B1F22] rounded-2xl border border-[#2C3237] shadow-2xl max-w-md w-full p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold text-[#0F2957] capitalize">
+              <h3 className="font-display text-2xl font-bold uppercase tracking-wide text-[#F5F5F2]">
                 Broadcast {alertModal} Alert to Parents
               </h3>
-              <button type="button" onClick={() => setAlertModal(null)} className="text-[#5B7399] hover:text-[#0F2957]">
+              <button type="button" onClick={() => setAlertModal(null)} className="text-[#9A9FA3] hover:text-[#F5F5F2]">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {alertModal === 'sickness' && (
               <div>
-                <label className="block text-xs font-semibold text-[#0F2957] mb-1">Affected Student</label>
+                <label className="font-mono block text-[11px] uppercase tracking-wider font-semibold text-[#9A9FA3] mb-1">Affected Student</label>
                 <select
                   value={alertStudentId}
                   onChange={(e) => setAlertStudentId(e.target.value)}
-                  className="w-full border border-[#C9DCF8] rounded-lg px-3 py-2 text-xs text-[#0F2957]"
+                  className="w-full bg-[#111416] border border-[#2C3237] rounded-lg px-3 py-2 text-xs text-[#F5F5F2]"
                 >
                   {routeStudents.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -370,17 +370,17 @@ export const DriverView = () => {
                     ? 'e.g., Minor fender bender near Baner signal; all students safe...'
                     : 'e.g., Emergency medical or security help needed immediately...'
               }
-              className="w-full border border-[#C9DCF8] rounded-lg p-3 text-xs text-[#0F2957] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+              className="w-full bg-[#111416] border border-[#2C3237] rounded-lg p-3 text-xs text-[#F5F5F2] placeholder:text-[#9A9FA3]/70 focus:outline-none focus:ring-2 focus:ring-[#FFD21F]"
             />
 
-            <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setAlertModal(null)} className="px-4 py-2 text-xs text-[#334E7B]">
+            <div className="flex justify-end gap-2 font-mono">
+              <button type="button" onClick={() => setAlertModal(null)} className="px-4 py-2 text-xs text-[#9A9FA3] hover:text-[#F5F5F2]">
                 Cancel
               </button>
               <button
                 type="submit"
-                className={`px-4 py-2 text-xs font-semibold text-white rounded-lg ${
-                  alertModal === 'sickness' ? 'bg-amber-600 hover:bg-amber-700' : 'bg-red-600 hover:bg-red-700'
+                className={`px-4 py-2 text-xs font-bold rounded-lg ${
+                  alertModal === 'sickness' ? 'bg-[#FFD21F] hover:bg-[#E6BC10] text-[#080A0C]' : 'bg-[#F04444] hover:bg-[#DC2626] text-white'
                 }`}
               >
                 Alert All Parents on {route.code}

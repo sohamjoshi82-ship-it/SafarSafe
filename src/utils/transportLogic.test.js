@@ -15,6 +15,7 @@ import {
   escapeCsvCell,
   buildAttendanceRosterCsv,
   buildScanHistoryCsv,
+  buildArrivalPushPayload,
 } from './transportLogic.js';
 
 const sampleRoute = {
@@ -333,4 +334,59 @@ test('escapeCsvCell and CSV builders quote special characters according to RFC-4
   assert.match(historyLines[1], /Yes$/);
 });
 
+test('buildArrivalPushPayload generates expected copy and metadata for all bus arrival stages', () => {
+  const approaching = buildArrivalPushPayload({
+    studentName: 'Aarav Sharma',
+    routeCode: 'R-04',
+    vehicleNumber: 'MH-12-TR-4082',
+    stopName: 'Pashan Link Detour',
+    etaMinutes: 4,
+    stage: 'approaching',
+  });
+  assert.equal(approaching.accent, 'brand');
+  assert.equal(approaching.badge, 'ETA 4 MIN');
+  assert.match(approaching.title, /R-04 arriving in 4 min/i);
+  assert.match(approaching.body, /Pashan Link Detour/);
+  assert.match(approaching.body, /Aarav/);
 
+  const skipped = buildArrivalPushPayload({
+    studentName: 'Aarav Sharma',
+    routeCode: 'R-04',
+    stopName: 'Pashan Link Detour',
+    stage: 'approaching',
+    isNotGoing: true,
+  });
+  assert.equal(skipped.badge, 'SKIPPED');
+  assert.match(skipped.body, /bypassed today/i);
+
+  const arrived = buildArrivalPushPayload({
+    studentName: 'Aarav Sharma',
+    routeCode: 'R-04',
+    stopName: 'Pashan Link Detour',
+    driverName: 'Mahesh Patil',
+    stage: 'arrived',
+  });
+  assert.equal(arrived.accent, 'ok');
+  assert.equal(arrived.badge, 'AT STOP');
+  assert.match(arrived.body, /Mahesh Patil/);
+
+  const boarded = buildArrivalPushPayload({
+    studentName: 'Aarav Sharma',
+    routeCode: 'R-04',
+    stopName: 'Pashan Link Detour',
+    stage: 'boarded',
+  });
+  assert.equal(boarded.badge, 'BOARDED');
+  assert.match(boarded.title, /Aarav boarded safely/i);
+
+  const delayed = buildArrivalPushPayload({
+    studentName: 'Aarav Sharma',
+    routeCode: 'R-04',
+    stopName: 'Pashan Link Detour',
+    etaMinutes: 6,
+    stage: 'delayed',
+  });
+  assert.equal(delayed.accent, 'sos');
+  assert.equal(delayed.badge, 'DELAYED');
+  assert.match(delayed.title, /delayed/i);
+});

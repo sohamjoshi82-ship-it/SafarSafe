@@ -15,9 +15,9 @@ const DEFAULT_CENTER = { lat: 18.554, lng: 73.792 };
 const ROUTE_CACHE_PREFIX = 'trackit_opt_road_v1_';
 
 const TRAFFIC_COLOR = {
-  clear: '#1D4ED8',
-  moderate: '#D97706',
-  heavy: '#DC2626',
+  clear: '#FFD21F',
+  moderate: '#FB923C',
+  heavy: '#F04444',
 };
 
 const roadPathCache = {};
@@ -129,7 +129,7 @@ const RouteOverlayLayer = ({
               icon: {
                 path: 'M 0,-1 0,1',
                 strokeOpacity: isPrimary ? 0.65 : 0.4,
-                strokeColor: '#64748B',
+                strokeColor: '#9A9FA3',
                 scale: 2.5,
               },
               offset: '0',
@@ -146,8 +146,8 @@ const RouteOverlayLayer = ({
       const casing = new window.google.maps.Polyline({
         path: optimizedPath,
         geodesic: true,
-        strokeColor: '#FFFFFF',
-        strokeOpacity: isPrimary ? 0.96 : 0.78,
+        strokeColor: '#080A0C',
+        strokeOpacity: isPrimary ? 0.92 : 0.72,
         strokeWeight: isPrimary ? 9 : 6.5,
         zIndex: isPrimary ? 4 : 2,
         clickable: Boolean(onSelectRouteRef.current),
@@ -164,15 +164,15 @@ const RouteOverlayLayer = ({
         const traffic = route.segmentTraffic[idx] ?? 'clear';
         const color =
           route.activeStatus === 'alert'
-            ? '#DC2626'
+            ? '#F04444'
             : isPrimary
               ? TRAFFIC_COLOR[traffic]
-              : '#3B82F6';
+              : '#9A9FA3';
         const segLine = new window.google.maps.Polyline({
           path: segPath,
           geodesic: true,
           strokeColor: color,
-          strokeOpacity: isPrimary ? 0.94 : 0.75,
+          strokeOpacity: isPrimary ? 0.96 : 0.75,
           strokeWeight: isPrimary ? 5 : 3.5,
           zIndex: isPrimary ? 5 : 3,
           clickable: Boolean(onSelectRouteRef.current),
@@ -192,10 +192,10 @@ const RouteOverlayLayer = ({
         const circle = new window.google.maps.Circle({
           center: { lat: stop.lat, lng: stop.lng },
           radius: stop.isSchool ? 270 : 185,
-          fillColor: stop.isSchool ? '#1D4ED8' : isSkipped ? '#94A3B8' : '#F59E0B',
-          fillOpacity: isSkipped ? 0.08 : 0.14,
-          strokeColor: stop.isSchool ? '#1D4ED8' : isSkipped ? '#94A3B8' : '#D97706',
-          strokeOpacity: 0.7,
+          fillColor: stop.isSchool ? '#FFD21F' : isSkipped ? '#9A9FA3' : '#FFD21F',
+          fillOpacity: isSkipped ? 0.08 : 0.16,
+          strokeColor: stop.isSchool ? '#FFD21F' : isSkipped ? '#9A9FA3' : '#FFD21F',
+          strokeOpacity: 0.75,
           strokeWeight: 1.5,
           clickable: false,
           zIndex: 2,
@@ -263,9 +263,9 @@ const MapViewportControls = ({
     <button
       type="button"
       onClick={handleRecenter}
-      className="inline-flex items-center gap-1.5 bg-white/95 hover:bg-[#EFF6FF] backdrop-blur-sm border border-[#DCE7F7] rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-[#0F2957] shadow-sm transition-colors"
+      className="inline-flex items-center gap-1.5 bg-[#111416]/94 hover:bg-[#252A2E] border border-[#2C3237] rounded-lg px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wide text-[#F5F5F2] shadow-md transition-colors"
     >
-      <Crosshair className="w-3.5 h-3.5 text-[#1D4ED8]" />
+      <Crosshair className="w-3.5 h-3.5 text-[#FFD21F]" />
       {activeRouteCode ? `Follow ${activeRouteCode}` : 'Fit Fleet'}
     </button>
   );
@@ -439,8 +439,8 @@ export const TransitMap = ({
 
   if (!mapsApiKey) {
     return (
-      <div className={`w-full ${heightClass} flex items-center justify-center bg-[#F0F6FE] border border-[#DCE7F7] rounded-xl text-sm text-[#334E7B] px-6 text-center`}>
-        Add <span className="font-mono mx-1">VITE_GOOGLE_MAPS_API_KEY</span> to enable live Google Maps route optimization.
+      <div className={`w-full ${heightClass} flex items-center justify-center bg-[#111416] border border-[#2C3237] rounded-xl text-sm text-[#9A9FA3] px-6 text-center`}>
+        Add <span className="font-mono text-[#FFD21F] mx-1">VITE_GOOGLE_MAPS_API_KEY</span> to enable live Google Maps route optimization.
       </div>
     );
   }
@@ -452,13 +452,14 @@ export const TransitMap = ({
 
   return (
     <div
-      className={`flex flex-col w-full ${heightClass} min-h-[320px] bg-white rounded-xl overflow-hidden border border-[#DCE7F7] select-none`}
+      className={`flex flex-col w-full ${heightClass} min-h-[320px] bg-[#1B1F22] rounded-xl overflow-hidden border border-[#2C3237] select-none`}
       data-testid="transit-map"
     >
-      <div className="relative flex-1 min-h-[260px] bg-[#E8F1FC]">
+      <div className="relative flex-1 min-h-[260px] bg-[#111416]">
         <div className="absolute inset-0">
           <GoogleMap
             mapId="DEMO_MAP_ID"
+            colorScheme="DARK"
             internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
             defaultCenter={DEFAULT_CENTER}
             defaultZoom={12}
@@ -516,12 +517,12 @@ export const TransitMap = ({
                     <div className="flex flex-col items-center cursor-pointer group">
                       {showBadge && (
                         <div
-                          className={`mb-1 px-2 py-0.5 rounded-md text-[10px] font-bold shadow-sm border whitespace-nowrap ${
+                          className={`mb-1 px-2 py-0.5 rounded-md font-mono text-[10px] font-bold shadow-md border whitespace-nowrap ${
                             stop.isSchool
-                              ? 'bg-[#1D4ED8] text-white border-[#1E40AF]'
+                              ? 'bg-[#FFD21F] text-[#080A0C] border-[#080A0C]'
                               : isSkipped
-                                ? 'bg-slate-100 text-slate-600 border-slate-400 border-dashed line-through'
-                                : 'bg-[#FFFBEB] text-[#92400E] border-[#F59E0B]'
+                                ? 'bg-[#1B1F22] text-[#9A9FA3] border-[#9A9FA3] border-dashed line-through'
+                                : 'bg-[#111416] text-[#FFD21F] border-[#FFD21F]'
                           }`}
                         >
                           {stop.isSchool ? 'DPS Campus' : isSkipped ? `Skipped · ${stop.name.split(' ')[0]}` : stop.name}
@@ -530,12 +531,12 @@ export const TransitMap = ({
                       <div
                         className={`rounded-full border-2 shadow-md transition-transform group-hover:scale-125 ${
                           stop.isSchool
-                            ? 'w-4 h-4 bg-[#1D4ED8] border-white'
+                            ? 'w-4 h-4 bg-[#FFD21F] border-[#080A0C]'
                             : isSkipped
-                              ? 'w-3.5 h-3.5 bg-slate-200 border-slate-500 border-dashed'
+                              ? 'w-3.5 h-3.5 bg-[#1B1F22] border-[#9A9FA3] border-dashed'
                               : isTarget
-                                ? 'w-4 h-4 bg-[#F59E0B] border-white ring-4 ring-[#F59E0B]/30'
-                                : 'w-2.5 h-2.5 bg-white border-[#1E40AF]'
+                                ? 'w-4 h-4 bg-[#FFD21F] border-[#080A0C] ring-4 ring-[#FFD21F]/35'
+                                : 'w-2.5 h-2.5 bg-[#111416] border-[#FFD21F]'
                         }`}
                       />
                     </div>
@@ -552,8 +553,10 @@ export const TransitMap = ({
                 zIndex={60}
               >
                 <div
-                  className={`flex items-center gap-1 px-2 py-1 rounded-full text-white text-[10px] font-bold shadow-lg border-2 border-white ${
-                    alert.type === 'sickness' ? 'bg-amber-600' : 'bg-red-600'
+                  className={`flex items-center gap-1 px-2 py-1 rounded-full font-mono text-[10px] font-bold shadow-lg border-2 ${
+                    alert.type === 'sickness'
+                      ? 'bg-[#FFD21F] text-[#080A0C] border-[#080A0C]'
+                      : 'bg-[#F04444] text-[#F5F5F2] border-[#080A0C]'
                   }`}
                 >
                   {alert.type === 'sickness' ? (
@@ -587,20 +590,20 @@ export const TransitMap = ({
                     }`}
                   >
                     <div
-                      className={`mb-0.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[10px] font-bold text-white shadow-md ${
-                        isAlert ? 'bg-[#DC2626]' : 'bg-[#0F2957]'
+                      className={`mb-0.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[10px] font-bold shadow-md ${
+                        isAlert ? 'bg-[#F04444] text-white' : 'bg-[#080A0C] text-[#FFD21F] border border-[#2C3237]'
                       }`}
                     >
                       <span>{route.code}</span>
                       <span className="opacity-75 font-normal">{formatCompassLabel(busPos.headingDeg)}</span>
                     </div>
                     <div
-                      className={`rounded-full px-1.5 py-0.5 bg-white/95 border-2 shadow-lg flex items-center justify-center ${
+                      className={`rounded-full px-1.5 py-0.5 bg-[#111416]/95 border-2 shadow-lg flex items-center justify-center ${
                         isAlert
-                          ? 'border-[#DC2626] ring-4 ring-[#DC2626]/20'
+                          ? 'border-[#F04444] ring-4 ring-[#F04444]/25'
                           : isSelected
-                            ? 'border-[#1D4ED8] ring-4 ring-[#1D4ED8]/20'
-                            : 'border-[#3B82F6]'
+                            ? 'border-[#FFD21F] ring-4 ring-[#FFD21F]/25'
+                            : 'border-[#9A9FA3]'
                       }`}
                     >
                       <SchoolBusIcon size="sm" moving={simulationRunning && !isAlert} delayed={isAlert} />
@@ -616,22 +619,22 @@ export const TransitMap = ({
                 onCloseClick={() => setSelectedStop(null)}
                 pixelOffset={[0, -18]}
               >
-                <div className="text-xs text-[#0F2957] min-w-[175px] p-0.5">
-                  <div className="font-semibold text-[#0F2957]">{selectedStop.stop.name}</div>
-                  <div className="text-[#5B7399] mt-0.5">
+                <div className="text-xs text-[#080A0C] min-w-[175px] p-0.5">
+                  <div className="font-bold text-[#080A0C]">{selectedStop.stop.name}</div>
+                  <div className="text-[#4B535A] mt-0.5">
                     {selectedStop.stop.area} · Route {selectedStop.routeCode}
                   </div>
                   {selectedStop.skipped ? (
-                    <div className="mt-1 font-semibold text-slate-600">
+                    <div className="mt-1 font-semibold text-[#B91C1C]">
                       Skipped today — student marked not going
                     </div>
                   ) : (
-                    <div className="mt-1 font-mono text-[11px] font-medium text-[#1D4ED8] tabular-nums">
+                    <div className="mt-1 font-mono text-[11px] font-semibold text-[#080A0C] tabular-nums">
                       Scheduled {selectedStop.stop.scheduledTime}
                     </div>
                   )}
                   {selectedStop.studentNames.length > 0 && (
-                    <div className="mt-1 text-[11px] text-[#334E7B]">
+                    <div className="mt-1 text-[11px] text-[#252A2E]">
                       Students: {selectedStop.studentNames.join(', ')}
                     </div>
                   )}
@@ -642,16 +645,16 @@ export const TransitMap = ({
         </div>
 
         {primaryRoute && primaryBusPos && (
-          <div className="pointer-events-none absolute top-3 left-3 z-10 inline-flex items-center gap-2 bg-white/95 backdrop-blur-sm border border-[#DCE7F7] rounded-lg px-2.5 py-1.5 text-[11px] font-medium text-[#0F2957] shadow-sm">
+          <div className="pointer-events-none absolute top-3 left-3 z-10 inline-flex items-center gap-2 bg-[#111416]/94 border border-[#2C3237] rounded-lg px-2.5 py-1.5 text-[11px] font-medium text-[#F5F5F2] shadow-md">
             <Navigation
-              className="w-3.5 h-3.5 text-[#1D4ED8] shrink-0"
+              className="w-3.5 h-3.5 text-[#FFD21F] shrink-0"
               style={{ transform: `rotate(${Math.round(primaryBusPos.headingDeg)}deg)` }}
             />
             <span className="font-mono font-semibold tabular-nums">
               {primaryBusPos.lat.toFixed(4)}°N, {primaryBusPos.lng.toFixed(4)}°E
             </span>
             {primaryOpt?.isOptimized && (
-              <span className="hidden sm:inline text-emerald-700 font-semibold">
+              <span className="hidden sm:inline font-mono text-[#4ADE80] font-semibold">
                 · -{primaryOpt.distanceSavedKm.toFixed(1)} km fuel path
               </span>
             )}
@@ -659,25 +662,25 @@ export const TransitMap = ({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F8FBFF] border-t border-[#DCE7F7] px-3 py-1.5 text-[11px] font-medium text-[#0F2957] shrink-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-[#111416] border-t border-[#2C3237] px-3 py-1.5 font-mono text-[10px] uppercase tracking-wide text-[#9A9FA3] shrink-0">
         <div className="flex flex-wrap items-center gap-3.5">
           <span className="flex items-center gap-1.5">
-            <span className="w-3 h-1 rounded-full bg-[#1D4ED8]" />
+            <span className="w-3 h-1 rounded-full bg-[#FFD21F]" />
             Optimized Path
           </span>
           {anyOptimized && (
-            <span className="flex items-center gap-1.5 text-slate-600">
-              <span className="w-4 border-t-2 border-dashed border-slate-500" />
+            <span className="flex items-center gap-1.5 text-[#9A9FA3]">
+              <span className="w-4 border-t-2 border-dashed border-[#9A9FA3]" />
               Skipped Detour
             </span>
           )}
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full border border-dashed border-[#1D4ED8] bg-[#1D4ED8]/15" />
+            <span className="w-2.5 h-2.5 rounded-full border border-dashed border-[#FFD21F] bg-[#FFD21F]/20" />
             Geofence
           </span>
         </div>
         {primaryRoute && primaryOpt && (
-          <span className="hidden sm:inline text-[#5B7399] tabular-nums">
+          <span className="hidden sm:inline text-[#9A9FA3] tabular-nums">
             {showAllRoutes
               ? `${visibleRoutes.length} routes live`
               : `${primaryRoute.code} · ${primaryOpt.activeStops.length} active stops`}

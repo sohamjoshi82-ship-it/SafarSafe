@@ -9,9 +9,9 @@ export const SchoolBusIcon = ({
   const dimensions =
     size === 'sm' ? 'w-9 h-6' : size === 'lg' ? 'w-24 h-14' : 'w-12 h-8';
 
-  const bodyColor = delayed ? '#EF4444' : '#F59E0B';
-  const bodyShade = delayed ? '#DC2626' : '#D97706';
-  const stripeColor = delayed ? '#FFFFFF' : '#1D4ED8';
+  const bodyColor = delayed ? '#F04444' : '#FFD21F';
+  const bodyShade = delayed ? '#B91C1C' : '#C9A20A';
+  const stripeColor = delayed ? '#F5F5F2' : '#080A0C';
 
   return (
     <svg
@@ -21,7 +21,7 @@ export const SchoolBusIcon = ({
     >
       {/* Subtle exhaust puffs when moving */}
       {moving && (
-        <g fill="#BFDBFE">
+        <g fill="#9A9FA3">
           <circle cx="4" cy="36" r="3" className="animate-exhaust-puff" />
           <circle cx="1" cy="38" r="2.2" className="animate-exhaust-puff" style={{ animationDelay: '0.4s' }} />
         </g>
@@ -30,40 +30,40 @@ export const SchoolBusIcon = ({
       {/* Main bus body */}
       <rect x="8" y="10" width="66" height="28" rx="6" fill={bodyColor} />
       {/* Roof highlight */}
-      <path d="M14 10 H68 A6 6 0 0 1 74 16 V17 H8 V16 A6 6 0 0 1 14 10 Z" fill={delayed ? '#FCA5A5' : '#FBBF24'} />
+      <path d="M14 10 H68 A6 6 0 0 1 74 16 V17 H8 V16 A6 6 0 0 1 14 10 Z" fill={delayed ? '#FCA5A5' : '#FFE05A'} />
       {/* Front hood curve */}
       <path d="M72 22 H79 A4 4 0 0 1 83 26 V35 A3 3 0 0 1 80 38 H72 Z" fill={bodyColor} />
       {/* Lower trim shadow */}
       <rect x="8" y="34" width="75" height="4" rx="2" fill={bodyShade} />
-      {/* Blue TrackIT stripe */}
+      {/* Ink TrackIT stripe */}
       <rect x="8" y="29" width="66" height="4" fill={stripeColor} />
 
       {/* Windows */}
-      <g fill="#EFF6FF" stroke="#1E40AF" strokeWidth="1.2">
+      <g fill="#1B1F22" stroke="#080A0C" strokeWidth="1.2">
         <rect x="13" y="15" width="11" height="11" rx="2" />
         <rect x="27" y="15" width="11" height="11" rx="2" />
         <rect x="41" y="15" width="11" height="11" rx="2" />
         <rect x="55" y="15" width="14" height="11" rx="2" />
       </g>
       {/* Headlight */}
-      <rect x="80" y="29" width="4" height="5" rx="1.5" fill="#FEF08A" />
+      <rect x="80" y="29" width="4" height="5" rx="1.5" fill="#F5F5F2" />
       {/* Stop-arm signal dot */}
-      <circle cx="52" cy="31" r="2.2" fill="#FFFFFF" />
+      <circle cx="52" cy="31" r="2.2" fill={delayed ? '#080A0C' : '#FFD21F'} />
 
       {/* Rear Wheel */}
       <g className={moving ? 'animate-wheel-spin' : ''}>
-        <circle cx="24" cy="39" r="7.5" fill="#0F2957" />
-        <circle cx="24" cy="39" r="4" fill="#E0ECFF" />
-        <line x1="24" y1="35" x2="24" y2="43" stroke="#1D4ED8" strokeWidth="1.4" />
-        <line x1="20" y1="39" x2="28" y2="39" stroke="#1D4ED8" strokeWidth="1.4" />
+        <circle cx="24" cy="39" r="7.5" fill="#080A0C" />
+        <circle cx="24" cy="39" r="4" fill="#9A9FA3" />
+        <line x1="24" y1="35" x2="24" y2="43" stroke="#1B1F22" strokeWidth="1.4" />
+        <line x1="20" y1="39" x2="28" y2="39" stroke="#1B1F22" strokeWidth="1.4" />
       </g>
 
       {/* Front Wheel */}
       <g className={moving ? 'animate-wheel-spin' : ''}>
-        <circle cx="64" cy="39" r="7.5" fill="#0F2957" />
-        <circle cx="64" cy="39" r="4" fill="#E0ECFF" />
-        <line x1="64" y1="35" x2="64" y2="43" stroke="#1D4ED8" strokeWidth="1.4" />
-        <line x1="60" y1="39" x2="68" y2="39" stroke="#1D4ED8" strokeWidth="1.4" />
+        <circle cx="64" cy="39" r="7.5" fill="#080A0C" />
+        <circle cx="64" cy="39" r="4" fill="#9A9FA3" />
+        <line x1="64" y1="35" x2="64" y2="43" stroke="#1B1F22" strokeWidth="1.4" />
+        <line x1="60" y1="39" x2="68" y2="39" stroke="#1B1F22" strokeWidth="1.4" />
       </g>
     </svg>
   );
@@ -93,9 +93,9 @@ export const SchoolBusProgressBar = ({
     >
       {(label || rightText) && (
         <div className="flex items-center justify-between gap-2 text-xs mb-1.5">
-          <span className="font-medium text-[#0F2957] truncate">{label}</span>
+          <span className="font-medium text-[#F5F5F2] truncate">{label}</span>
           {rightText && (
-            <span className="font-mono font-semibold text-[#1D4ED8] tabular-nums whitespace-nowrap shrink-0">
+            <span className="font-mono font-bold text-[#FFD21F] tabular-nums whitespace-nowrap shrink-0">
               {rightText}
             </span>
           )}
@@ -105,7 +105,7 @@ export const SchoolBusProgressBar = ({
       {/* Bus Lane Track */}
       <div className={`relative ${size === 'sm' ? 'pt-5 pb-1' : 'pt-7 pb-1.5'}`}>
         {/* Track Background (Road) */}
-        <div className={`relative w-full ${trackHeight} bg-[#E6EFFC] rounded-full overflow-hidden border border-[#C9DCF8]`}>
+        <div className={`relative w-full ${trackHeight} bg-[#111416] rounded-full overflow-hidden border border-[#2C3237]`}>
           {/* Animated road dashes */}
           {moving && (
             <div
@@ -113,7 +113,7 @@ export const SchoolBusProgressBar = ({
               aria-hidden="true"
             >
               {Array.from({ length: 28 }).map((_, idx) => (
-                <span key={idx} className="w-4 h-[2px] bg-[#93B8F2] mr-4 rounded-full shrink-0" />
+                <span key={idx} className="w-4 h-[2px] bg-[#9A9FA3] mr-4 rounded-full shrink-0" />
               ))}
             </div>
           )}
@@ -121,7 +121,7 @@ export const SchoolBusProgressBar = ({
           {/* Progress Fill */}
           <div
             className={`absolute inset-y-0 left-0 rounded-full transition-transform duration-700 ease-out ${
-              delayed ? 'bg-gradient-to-r from-[#DC2626] to-[#EF4444]' : 'bg-gradient-to-r from-[#1E40AF] via-[#1D4ED8] to-[#3B82F6]'
+              delayed ? 'bg-gradient-to-r from-[#B91C1C] to-[#F04444]' : 'bg-gradient-to-r from-[#C9A20A] via-[#FFD21F] to-[#FFE05A]'
             }`}
             style={{
               width: '100%',
@@ -144,10 +144,10 @@ export const SchoolBusProgressBar = ({
             <span
               className={`block w-2.5 h-2.5 rounded-full border-2 ${
                 st.active
-                  ? 'bg-[#F59E0B] border-[#FFFFFF] shadow-xs'
+                  ? 'bg-[#FFD21F] border-[#080A0C] shadow-xs'
                   : clamped >= st.position
-                    ? 'bg-[#FFFFFF] border-[#1D4ED8]'
-                    : 'bg-[#FFFFFF] border-[#93B8F2]'
+                    ? 'bg-[#4ADE80] border-[#080A0C]'
+                    : 'bg-[#252A2E] border-[#9A9FA3]'
               }`}
               title={st.label}
             />
@@ -169,7 +169,7 @@ export const SchoolBusProgressBar = ({
 
       {/* Optional endpoint / stop captions */}
       {stops && stops.length >= 2 && (
-        <div className="flex items-center justify-between text-[11px] text-[#5B7399] mt-0.5 tabular-nums">
+        <div className="flex items-center justify-between text-[11px] font-mono text-[#9A9FA3] mt-0.5 tabular-nums">
           <span className="truncate max-w-[45%]">{stops[0].label}</span>
           <span className="truncate max-w-[45%] text-right">{stops[stops.length - 1].label}</span>
         </div>

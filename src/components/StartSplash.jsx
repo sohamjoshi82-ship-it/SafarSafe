@@ -129,12 +129,12 @@ export const StartSplash = ({ onEnter, onProgressChange, onRolePreview }) => {
     >
       {/* Top minimal chrome bar (solid/rgba surface — no backdrop-blur over WebGL) */}
       <header className="relative z-10 max-w-[1280px] w-full mx-auto px-5 sm:px-6 pt-5 flex items-center justify-between gap-3 pointer-events-none">
-        <div className="pointer-events-auto inline-flex items-center gap-2.5 bg-white/90 border border-[#DCE7F7] rounded-xl px-3.5 py-2 shadow-xs">
-          <span className="font-display text-lg font-bold tracking-tight text-[#1D4ED8]">
-            TrackIT
+        <div className="pointer-events-auto inline-flex items-center gap-3 bg-[#111416]/92 border border-[#2C3237] rounded-xl px-4 py-2 shadow-lg">
+          <span className="font-display text-2xl font-extrabold tracking-wide uppercase text-[#FFD21F] leading-none">
+            Track<span className="text-[#F5F5F2]">IT</span>
           </span>
-          <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium text-[#334E7B] pl-2 border-l border-[#DCE7F7]">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#1D4ED8]" />
+          <span className="font-mono hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium text-[#9A9FA3] pl-3 border-l border-[#2C3237] uppercase tracking-wider">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#4ADE80]" />
             3D Live Intro
           </span>
         </div>
@@ -145,10 +145,10 @@ export const StartSplash = ({ onEnter, onProgressChange, onRolePreview }) => {
           onClick={handleToggleMusic}
           aria-pressed={musicOn && musicActive}
           aria-label={musicOn && musicActive ? 'Mute intro music' : 'Play intro music'}
-          className={`pointer-events-auto inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-semibold shadow-xs transition-colors ${
+          className={`font-mono pointer-events-auto inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-semibold shadow-lg transition-colors ${
             musicOn
-              ? 'bg-[#1D4ED8] text-white border-[#1E40AF] hover:bg-[#1E40AF]'
-              : 'bg-white/92 text-[#334E7B] border-[#DCE7F7] hover:bg-white'
+              ? 'bg-[#FFD21F] text-[#080A0C] border-[#FFD21F] hover:bg-[#E6BC10]'
+              : 'bg-[#1B1F22]/92 text-[#F5F5F2] border-[#2C3237] hover:bg-[#252A2E]'
           }`}
         >
           {musicOn ? <Music className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
@@ -157,15 +157,15 @@ export const StartSplash = ({ onEnter, onProgressChange, onRolePreview }) => {
       </header>
 
       {/* Upper-center title strip keeping the center 3D scene unobstructed */}
-      <div className="relative z-10 max-w-[760px] w-full mx-auto px-6 pt-2 text-center pointer-events-none mb-auto">
-        <div className="inline-block rounded-2xl bg-white/82 border border-[#DCE7F7] px-5 py-3.5 shadow-sm">
+      <div className="relative z-10 max-w-[820px] w-full mx-auto px-6 pt-2 text-center pointer-events-none mb-auto">
+        <div className="inline-block rounded-2xl bg-[#111416]/86 border border-[#2C3237] px-6 py-4 shadow-2xl">
           <h1
             id="splash-heading"
-            className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#0F2957] leading-tight"
+            className="font-display text-3xl sm:text-5xl font-extrabold tracking-wide uppercase text-[#F5F5F2] leading-[1.02]"
           >
-            Smarter routes. Verified students. Instant alerts.
+            Smarter routes. <span className="text-[#FFD21F]">Verified students.</span> Instant alerts.
           </h1>
-          <p className="text-xs sm:text-sm text-[#334E7B] mt-1.5 max-w-xl mx-auto">
+          <p className="text-xs sm:text-sm text-[#9A9FA3] mt-2 max-w-xl mx-auto">
             Move your cursor to orbit the 3D school bus route or click anywhere to pulse the GPS radar.
           </p>
         </div>
@@ -177,14 +177,14 @@ export const StartSplash = ({ onEnter, onProgressChange, onRolePreview }) => {
           type="button"
           onClick={() => setDockOpen((prev) => !prev)}
           aria-expanded={dockOpen}
-          className="pointer-events-auto mb-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/92 border border-[#C9DCF8] text-[11px] font-semibold text-[#334E7B] hover:text-[#1D4ED8] shadow-xs transition-colors"
+          className="font-mono pointer-events-auto mb-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1B1F22]/94 border border-[#2C3237] text-[11px] font-semibold text-[#9A9FA3] hover:text-[#FFD21F] shadow-lg transition-colors"
         >
           {dockOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
           {dockOpen ? 'Hide Controls' : 'Show Controls'}
         </button>
 
         {dockOpen && (
-          <div className="pointer-events-auto w-full max-w-[940px] rounded-2xl bg-white/92 border border-[#DCE7F7] shadow-xl px-4 sm:px-6 py-4 space-y-3.5">
+          <div className="pointer-events-auto w-full max-w-[940px] rounded-2xl bg-[#111416]/94 border border-[#2C3237] shadow-2xl px-4 sm:px-6 py-4 space-y-3.5">
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-stretch">
               {ROLE_OPTIONS.map((opt) => {
                 const active = selectedRole === opt.id;
@@ -199,14 +199,14 @@ export const StartSplash = ({ onEnter, onProgressChange, onRolePreview }) => {
                     onDoubleClick={() => handleLaunch(opt.id)}
                     className={`p-3 rounded-xl border text-left transition-all duration-200 ${
                       active
-                        ? 'bg-[#EFF6FF] border-[#1D4ED8] shadow-xs'
-                        : 'bg-white border-[#DCE7F7] hover:border-[#93B8F2]'
+                        ? 'bg-[#252A2E] border-[#FFD21F] shadow-xs'
+                        : 'bg-[#1B1F22] border-[#2C3237] hover:border-[#4B535A]'
                     }`}
                   >
-                    <div className={`font-display text-sm font-bold ${active ? 'text-[#1D4ED8]' : 'text-[#0F2957]'}`}>
+                    <div className={`font-display text-xl font-bold uppercase tracking-wide leading-tight ${active ? 'text-[#FFD21F]' : 'text-[#F5F5F2]'}`}>
                       {opt.title}
                     </div>
-                    <div className="text-[11px] text-[#5B7399] mt-0.5 leading-snug">{opt.subtitle}</div>
+                    <div className="text-[11px] text-[#9A9FA3] mt-0.5 leading-snug">{opt.subtitle}</div>
                   </button>
                 );
               })}
@@ -214,7 +214,7 @@ export const StartSplash = ({ onEnter, onProgressChange, onRolePreview }) => {
               <button
                 type="button"
                 onClick={() => handleLaunch(selectedRole)}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 text-xs sm:text-sm font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-xl shadow-md shadow-[#1D4ED8]/20 transition-all active:scale-[0.98]"
+                className="font-mono inline-flex items-center justify-center gap-2 px-5 py-3 text-xs font-bold uppercase tracking-wide text-[#080A0C] bg-[#FFD21F] hover:bg-[#E6BC10] rounded-xl transition-all active:scale-[0.98]"
               >
                 <Play className="w-4 h-4 fill-current shrink-0" />
                 <span>Enter {ROLE_OPTIONS.find((r) => r.id === selectedRole)?.title}</span>
@@ -230,7 +230,7 @@ export const StartSplash = ({ onEnter, onProgressChange, onRolePreview }) => {
               aria-valuemax={100}
               aria-valuenow={Math.round(progress)}
             >
-              <div className="flex items-center justify-between text-[11px] text-[#334E7B] mb-1">
+              <div className="flex items-center justify-between text-[11px] text-[#9A9FA3] mb-1 font-mono">
                 <span className="font-medium">
                   {exiting
                     ? 'Departing for live route optimization...'
@@ -238,23 +238,23 @@ export const StartSplash = ({ onEnter, onProgressChange, onRolePreview }) => {
                       ? 'Loading RFID, biometric scans & active routes...'
                       : 'Ready — click Enter to launch TrackIT'}
                 </span>
-                <span className="font-mono font-semibold text-[#1D4ED8] tabular-nums">
+                <span className="font-bold text-[#FFD21F] tabular-nums">
                   {Math.round(progress)}%
                 </span>
               </div>
 
               <div className="relative pt-10 pointer-events-none select-none">
-                <div className="relative h-3.5 bg-[#E6EFFC] border border-[#C9DCF8] rounded-full overflow-hidden shadow-inner">
+                <div className="relative h-3.5 bg-[#1B1F22] border border-[#2C3237] rounded-full overflow-hidden">
                   <div
-                    className="absolute inset-y-0 left-0 w-[calc(100%+64px)] flex items-center animate-road-dash opacity-55"
+                    className="absolute inset-y-0 left-0 w-[calc(100%+64px)] flex items-center animate-road-dash opacity-45"
                     aria-hidden="true"
                   >
                     {Array.from({ length: 42 }).map((_, idx) => (
-                      <span key={idx} className="w-5 h-[2px] bg-[#93B8F2] mr-4 rounded-full shrink-0" />
+                      <span key={idx} className="w-5 h-[2px] bg-[#9A9FA3] mr-4 rounded-full shrink-0" />
                     ))}
                   </div>
                   <div
-                    className="absolute inset-y-0 left-0 bg-gradient-to-r from-[#1E40AF] via-[#1D4ED8] to-[#3B82F6] transition-transform duration-700 ease-out rounded-full"
+                    className="absolute inset-y-0 left-0 bg-gradient-to-r from-[#D9AF0E] via-[#FFD21F] to-[#FFE05A] transition-transform duration-700 ease-out rounded-full"
                     style={{
                       width: '100%',
                       transformOrigin: 'left center',

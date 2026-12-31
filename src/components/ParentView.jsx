@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Fingerprint,
@@ -18,6 +18,7 @@ import { useTransport } from '../context/TransportContext';
 import { computeEtaMinutes, formatINR } from '../utils/transportLogic';
 import { announceSafetyAlert, startAccidentSiren, stopAccidentSiren } from '../utils/soundEffects';
 import { AlertTimeline } from './AlertTimeline';
+import { PushNotificationPreview } from './PushNotificationPreview';
 import { RouteComparisonCard } from './RouteComparisonCard';
 import { SchoolBusProgressBar } from './SchoolBusProgressBar';
 import { TransitMap } from './TransitMap';
@@ -57,6 +58,7 @@ export const ParentView = () => {
   const [showAlertModal, setShowAlertModal] = useState(null);
   const [alertNote, setAlertNote] = useState('');
   const [forcedSirenId, setForcedSirenId] = useState(null);
+  const mapCardRef = useRef(null);
 
   const routeAlerts = alerts.filter((a) => a.routeId === activeRoute.id);
   const activeRouteAlerts = routeAlerts.filter((a) => a.status !== 'resolved');
@@ -123,17 +125,17 @@ export const ParentView = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-[#5B7399]">Parent Safety & Live Route View</p>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0F2957] mt-0.5">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#9A9FA3]">Parent Safety & Live Route View</p>
+          <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-wide uppercase text-[#F5F5F2] leading-none mt-1">
             {activeChild.name}
           </h1>
-          <p className="text-xs text-[#334E7B] mt-1 tabular-nums">
-            Grade {activeChild.grade}-{activeChild.section} · Route {activeRoute.code} · {activeRoute.vehicleNumber}
+          <p className="font-mono text-xs text-[#9A9FA3] mt-1.5 tabular-nums">
+            Grade {activeChild.grade}-{activeChild.section} · Route <span className="text-[#FFD21F] font-semibold">{activeRoute.code}</span> · {activeRoute.vehicleNumber}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex bg-[#EBF2FC] p-1 rounded-lg border border-[#DCE7F7]">
+          <div className="inline-flex bg-[#111416] p-1 rounded-lg border border-[#2C3237]">
             {parentChildren.map((child) => {
               const routeCode = routes.find((r) => r.id === child.routeId)?.code ?? '';
               const active = child.id === activeChild.id;
@@ -142,8 +144,8 @@ export const ParentView = () => {
                   key={child.id}
                   type="button"
                   onClick={() => setSelectedChildId(child.id)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
-                    active ? 'bg-white text-[#1D4ED8] shadow-xs' : 'text-[#334E7B] hover:text-[#0F2957]'
+                  className={`font-mono px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
+                    active ? 'bg-[#FFD21F] text-[#080A0C]' : 'text-[#9A9FA3] hover:text-[#F5F5F2]'
                   }`}
                 >
                   {child.name.split(' ')[0]} · {routeCode}
@@ -155,7 +157,7 @@ export const ParentView = () => {
           <button
             type="button"
             onClick={() => setShowAlertModal('sos')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#DC2626] hover:bg-[#B91C1C] rounded-lg shadow-xs whitespace-nowrap"
+            className="font-mono inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold uppercase tracking-wide text-[#F5F5F2] bg-[#F04444] hover:bg-[#DC2626] rounded-lg whitespace-nowrap"
           >
             <Siren className="w-3.5 h-3.5" />
             SOS Alert
@@ -167,40 +169,40 @@ export const ParentView = () => {
         <div
           role="alert"
           aria-live="assertive"
-          className={`rounded-xl border-2 px-4 py-3.5 bg-red-50 flex flex-col md:flex-row md:items-center justify-between gap-3 ${
-            shouldSoundSiren ? 'animate-siren-border shadow-md' : 'border-red-300'
+          className={`rounded-xl border-2 px-4 py-3.5 bg-[#2A1010]/95 flex flex-col md:flex-row md:items-center justify-between gap-3 ${
+            shouldSoundSiren ? 'animate-siren-border shadow-lg' : 'border-[#F04444]/60'
           }`}
         >
           <div className="flex items-start gap-3">
             <span
-              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-white ${
-                shouldSoundSiren ? 'animate-siren-strobe' : 'bg-red-600'
+              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-[#080A0C] ${
+                shouldSoundSiren ? 'animate-siren-strobe text-white' : 'bg-[#F04444] text-white'
               }`}
             >
               <Siren className="w-5 h-5" />
             </span>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-bold text-red-900">
+                <span className="font-display text-xl font-bold uppercase tracking-wide text-[#F5F5F2]">
                   Accident Siren {shouldSoundSiren ? 'Active' : isSirenSilenced ? 'Silenced' : !soundEnabled ? 'Muted' : 'Standby'} · Route {activeRoute.code}
                 </span>
                 <span
-                  className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border ${
+                  className={`font-mono text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border ${
                     shouldSoundSiren
-                      ? 'bg-red-600 text-white border-red-700'
-                      : 'bg-white text-red-800 border-red-200'
+                      ? 'bg-[#F04444] text-white border-[#F04444]'
+                      : 'bg-[#1B1F22] text-[#F04444] border-[#F04444]/50'
                   }`}
                 >
                   {shouldSoundSiren ? 'Sounding' : activeAccidentAlert.acknowledgedByParent ? 'Acknowledged' : isSirenSilenced ? 'Silenced' : !soundEnabled ? 'Audio Muted' : 'Standby'}
                 </span>
               </div>
-              <p className="text-xs text-red-800 mt-0.5">
-                {activeAccidentAlert.message} · <span className="font-mono tabular-nums">{activeAccidentAlert.locationLabel}</span>
+              <p className="text-xs text-[#F5F5F2]/90 mt-0.5">
+                {activeAccidentAlert.message} · <span className="font-mono tabular-nums text-[#FFD21F]">{activeAccidentAlert.locationLabel}</span>
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0 font-mono">
             {shouldSoundSiren ? (
               <button
                 type="button"
@@ -209,7 +211,7 @@ export const ParentView = () => {
                   stopAccidentSiren();
                   silenceAccidentSiren(activeAccidentAlert.id);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-red-800 border border-red-300 hover:bg-red-100"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#1B1F22] text-[#F5F5F2] border border-[#F04444]/60 hover:bg-[#252A2E]"
               >
                 <VolumeX className="w-3.5 h-3.5" />
                 Silence Siren
@@ -222,7 +224,7 @@ export const ParentView = () => {
                   resumeAccidentSiren(activeAccidentAlert.id);
                   startAccidentSiren(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-red-600 hover:bg-red-700 text-white"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#F04444] hover:bg-[#DC2626] text-white"
               >
                 <Volume2 className="w-3.5 h-3.5" />
                 Sound Siren
@@ -242,7 +244,7 @@ export const ParentView = () => {
                   enabled: true,
                 });
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-[#1D4ED8] border border-[#C9DCF8] hover:bg-[#EFF6FF]"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#252A2E] text-[#FFD21F] border border-[#FFD21F]/40 hover:border-[#FFD21F]"
             >
               <Megaphone className="w-3.5 h-3.5" />
               Speak Alert
@@ -257,7 +259,7 @@ export const ParentView = () => {
                   silenceAccidentSiren(activeAccidentAlert.id);
                   acknowledgeAlert(activeAccidentAlert.id, true);
                 }}
-                className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#0F2957] hover:bg-[#1E40AF] text-white"
+                className="px-3 py-1.5 text-xs font-bold rounded-lg bg-[#FFD21F] hover:bg-[#E6BC10] text-[#080A0C]"
               >
                 Acknowledge
               </button>
@@ -266,9 +268,9 @@ export const ParentView = () => {
             {driver && (
               <a
                 href={`tel:${driver.phone.replace(/\s+/g, '')}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#EFF6FF] text-[#1D4ED8] border border-[#C9DCF8] hover:bg-[#DBEAFE]"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#1B1F22] text-[#F5F5F2] border border-[#2C3237] hover:border-[#FFD21F]"
               >
-                <Phone className="w-3.5 h-3.5" />
+                <Phone className="w-3.5 h-3.5 text-[#FFD21F]" />
                 Call Driver
               </a>
             )}
@@ -318,16 +320,16 @@ export const ParentView = () => {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 flex flex-col gap-3">
+        <div ref={mapCardRef} className="lg:col-span-8 bg-[#1B1F22]/92 border border-[#2C3237] rounded-xl p-4 flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-[#0F2957]">Live Fuel-Optimized Route Map</h2>
-              <p className="text-xs text-[#5B7399]">
+              <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[#F5F5F2]">Live Fuel-Optimized Route Map</h2>
+              <p className="text-xs text-[#9A9FA3]">
                 {activeRoute.name} · Stop: {childStopMeta?.stop.name ?? 'Assigned stop'}
               </p>
             </div>
             {opt.isOptimized && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold tabular-nums">
+              <span className="font-mono inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#10241A] border border-[#4ADE80]/40 text-[#4ADE80] text-xs font-semibold tabular-nums">
                 <Fuel className="w-3.5 h-3.5" />
                 {opt.skippedStops.length} stop skipped · -{opt.distanceSavedKm.toFixed(1)} km
               </span>
@@ -357,17 +359,17 @@ export const ParentView = () => {
         </div>
 
         <div className="lg:col-span-4 flex flex-col gap-4">
-          <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 space-y-4">
+          <div className="bg-[#1B1F22]/92 border border-[#2C3237] rounded-xl p-4 space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#5B7399]">Student ETA & Attendance</span>
-              <Fingerprint className="w-4 h-4 text-[#1D4ED8]" />
+              <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#9A9FA3]">Student ETA & Attendance</span>
+              <Fingerprint className="w-4 h-4 text-[#FFD21F]" />
             </div>
 
             <div>
-              <div className="font-display text-3xl font-bold text-[#0F2957] tabular-nums">
+              <div className="font-display text-5xl font-extrabold text-[#FFD21F] tabular-nums leading-none">
                 {isNotGoing ? 'Skipped' : etaMinutes > 0 ? `${etaMinutes} min` : 'At Stop'}
               </div>
-              <p className="text-xs text-[#5B7399] mt-0.5">
+              <p className="text-xs text-[#9A9FA3] mt-1.5">
                 {isNotGoing
                   ? `Bus ${activeRoute.code} re-routed around ${childStopMeta?.stop.name ?? 'your stop'}`
                   : activeChild.attendanceStatus === 'boarded'
@@ -378,20 +380,20 @@ export const ParentView = () => {
               </p>
             </div>
 
-            <div className="bg-[#F6F9FE] border border-[#DCE7F7] rounded-lg p-3 grid grid-cols-2 gap-2 text-xs">
+            <div className="bg-[#252A2E] border border-[#2C3237] rounded-lg p-3 grid grid-cols-2 gap-2 text-xs">
               <div>
-                <div className="text-[#5B7399]">RFID Tag</div>
-                <div className="font-mono font-semibold text-[#0F2957] mt-0.5">{activeChild.rfidTag}</div>
+                <div className="font-mono text-[10px] uppercase tracking-wider text-[#9A9FA3]">RFID Tag</div>
+                <div className="font-mono font-semibold text-[#F5F5F2] mt-0.5">{activeChild.rfidTag}</div>
               </div>
               <div>
-                <div className="text-[#5B7399]">Biometric ID</div>
-                <div className="font-mono font-semibold text-[#0F2957] mt-0.5">{activeChild.biometricId}</div>
+                <div className="font-mono text-[10px] uppercase tracking-wider text-[#9A9FA3]">Biometric ID</div>
+                <div className="font-mono font-semibold text-[#F5F5F2] mt-0.5">{activeChild.biometricId}</div>
               </div>
-              <div className="col-span-2 pt-2 border-t border-[#DCE7F7]">
-                <div className="text-[#5B7399]">
-                  Medical Note · <span className="font-mono text-[#1D4ED8] font-semibold">{activeChild.bloodGroup ?? 'O+'}</span>
+              <div className="col-span-2 pt-2 border-t border-[#2C3237]">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-[#9A9FA3]">
+                  Medical Note · <span className="text-[#FFD21F] font-bold">{activeChild.bloodGroup ?? 'O+'}</span>
                 </div>
-                <div className="text-[#0F2957] mt-0.5">{activeChild.medicalNotes ?? 'No known allergies.'}</div>
+                <div className="text-[#F5F5F2] mt-0.5">{activeChild.medicalNotes ?? 'No known allergies.'}</div>
               </div>
             </div>
 
@@ -399,16 +401,16 @@ export const ParentView = () => {
               <button
                 type="button"
                 onClick={() => setShowAbsentModal(true)}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg transition-colors"
+                className="font-mono w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-[#080A0C] bg-[#FFD21F] hover:bg-[#E6BC10] rounded-lg transition-colors"
               >
                 <UserX className="w-4 h-4" />
-                Not Going Today (Optimize Bus Route)
+                Not Going Today (Optimize)
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => restoreStudentGoing(activeChild.id, 'Parent App')}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#1D4ED8] bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#93C5FD] rounded-lg transition-colors"
+                className="font-mono w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-[#4ADE80] bg-[#10241A] hover:bg-[#153022] border border-[#4ADE80]/50 rounded-lg transition-colors"
               >
                 <RotateCcw className="w-4 h-4" />
                 Restore Pickup (Add Stop Back)
@@ -416,52 +418,52 @@ export const ParentView = () => {
             )}
           </div>
 
-          <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 space-y-3">
+          <div className="bg-[#1B1F22]/92 border border-[#2C3237] rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-[#0F2957]">Fuel Optimization Savings</span>
-              <Fuel className="w-4 h-4 text-emerald-600" />
+              <span className="font-display text-xl font-bold uppercase tracking-wide text-[#F5F5F2]">Fuel Optimization Savings</span>
+              <Fuel className="w-4 h-4 text-[#4ADE80]" />
             </div>
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="p-2.5 rounded-lg bg-[#F6F9FE] border border-[#E6EFFC]">
-                <div className="text-[#5B7399]">Distance Saved</div>
-                <div className="font-display text-lg font-bold text-[#0F2957] tabular-nums mt-0.5">
+              <div className="p-2.5 rounded-lg bg-[#252A2E] border border-[#2C3237]">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-[#9A9FA3]">Distance Saved</div>
+                <div className="font-display text-2xl font-bold text-[#F5F5F2] tabular-nums mt-0.5 leading-none">
                   {opt.distanceSavedKm.toFixed(1)} km
                 </div>
               </div>
-              <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200">
-                <div className="text-emerald-800">Fuel Saved</div>
-                <div className="font-display text-lg font-bold text-emerald-900 tabular-nums mt-0.5">
+              <div className="p-2.5 rounded-lg bg-[#10241A] border border-[#4ADE80]/35">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-[#4ADE80]">Fuel Saved</div>
+                <div className="font-display text-2xl font-bold text-[#4ADE80] tabular-nums mt-0.5 leading-none">
                   {opt.fuelSavedLitres.toFixed(2)} L
                 </div>
               </div>
-              <div className="p-2.5 rounded-lg bg-[#F6F9FE] border border-[#E6EFFC]">
-                <div className="text-[#5B7399]">Cost Saved</div>
-                <div className="font-display text-lg font-bold text-[#1D4ED8] tabular-nums mt-0.5">
+              <div className="p-2.5 rounded-lg bg-[#252A2E] border border-[#2C3237]">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-[#9A9FA3]">Cost Saved</div>
+                <div className="font-display text-2xl font-bold text-[#FFD21F] tabular-nums mt-0.5 leading-none">
                   {formatINR(opt.fuelCostSavedInr)}
                 </div>
               </div>
-              <div className="p-2.5 rounded-lg bg-[#F6F9FE] border border-[#E6EFFC]">
-                <div className="text-[#5B7399]">CO₂ Avoided</div>
-                <div className="font-display text-lg font-bold text-[#0F2957] tabular-nums mt-0.5">
+              <div className="p-2.5 rounded-lg bg-[#252A2E] border border-[#2C3237]">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-[#9A9FA3]">CO₂ Avoided</div>
+                <div className="font-display text-2xl font-bold text-[#F5F5F2] tabular-nums mt-0.5 leading-none">
                   {opt.co2SavedKg.toFixed(2)} kg
                 </div>
               </div>
             </div>
-            <p className="text-[11px] text-[#5B7399] tabular-nums">
+            <p className="font-mono text-[11px] text-[#9A9FA3] tabular-nums">
               Original {opt.originalDistanceKm.toFixed(1)} km → Optimized {opt.optimizedDistanceKm.toFixed(1)} km ({opt.efficiencyGainPercent}% shorter)
             </p>
           </div>
 
-          <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 space-y-3">
+          <div className="bg-[#1B1F22]/92 border border-[#2C3237] rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-[#0F2957]">Alert & Driver Contact</span>
-              <ShieldAlert className="w-4 h-4 text-[#DC2626]" />
+              <span className="font-display text-xl font-bold uppercase tracking-wide text-[#F5F5F2]">Alert & Driver Contact</span>
+              <ShieldAlert className="w-4 h-4 text-[#F04444]" />
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2 font-mono">
               <button
                 type="button"
                 onClick={() => setShowAlertModal('sickness')}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-[#080A0C] bg-[#FFD21F] hover:bg-[#E6BC10] rounded-lg"
               >
                 <HeartPulse className="w-3.5 h-3.5" />
                 Report Sickness
@@ -469,21 +471,21 @@ export const ParentView = () => {
               <button
                 type="button"
                 onClick={() => setShowAlertModal('accident')}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-red-900 bg-red-50 hover:bg-red-100 border border-red-300 rounded-lg"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-white bg-[#F04444] hover:bg-[#DC2626] rounded-lg"
               >
                 <AlertTriangle className="w-3.5 h-3.5" />
                 Report Accident
               </button>
             </div>
             {driver && (
-              <div className="flex items-center justify-between pt-2 border-t border-[#EBF2FC] text-xs">
+              <div className="flex items-center justify-between pt-2 border-t border-[#2C3237] text-xs">
                 <div>
-                  <div className="font-semibold text-[#0F2957]">{driver.name}</div>
-                  <div className="text-[#5B7399]">{driver.phone}</div>
+                  <div className="font-semibold text-[#F5F5F2]">{driver.name}</div>
+                  <div className="font-mono text-[#9A9FA3]">{driver.phone}</div>
                 </div>
                 <a
                   href={`tel:${driver.phone.replace(/\s+/g, '')}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EFF6FF] text-[#1D4ED8] font-semibold hover:bg-[#DBEAFE]"
+                  className="font-mono inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#252A2E] text-[#FFD21F] border border-[#FFD21F]/40 font-semibold hover:border-[#FFD21F]"
                 >
                   <Phone className="w-3.5 h-3.5" />
                   Call
@@ -496,18 +498,31 @@ export const ParentView = () => {
 
       <RouteComparisonCard route={activeRoute} opt={opt} />
 
+      <PushNotificationPreview
+        child={activeChild}
+        route={activeRoute}
+        stopName={childStopMeta?.stop.name ?? 'Assigned stop'}
+        etaMinutes={etaMinutes}
+        isNotGoing={isNotGoing}
+        driver={driver}
+        soundEnabled={soundEnabled}
+        onViewMap={() => {
+          mapCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }}
+      />
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 space-y-3">
-          <h2 className="text-base font-semibold text-[#0F2957]">RFID & Biometric Activity ({activeRoute.code})</h2>
-          <div className="divide-y divide-[#EBF2FC]">
+        <div className="bg-[#1B1F22]/92 border border-[#2C3237] rounded-xl p-4 space-y-3">
+          <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[#F5F5F2]">RFID & Biometric Activity ({activeRoute.code})</h2>
+          <div className="divide-y divide-[#2C3237]">
             {childEvents.map((ev) => {
               const stu = students.find((s) => s.id === ev.studentId);
               return (
                 <div key={ev.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
                   <div>
-                    <div className="font-semibold text-[#0F2957]">
+                    <div className="font-semibold text-[#F5F5F2]">
                       {stu?.name ?? 'Student'} ·{' '}
-                      <span className={ev.type === 'not_going' ? 'text-amber-700' : 'text-[#1D4ED8]'}>
+                      <span className={ev.type === 'not_going' ? 'text-[#FFD21F]' : ev.type === 'boarded' ? 'text-[#4ADE80]' : 'text-[#F5F5F2]'}>
                         {ev.type === 'boarded'
                           ? 'Boarded'
                           : ev.type === 'alighted'
@@ -517,38 +532,38 @@ export const ParentView = () => {
                               : 'Restored'}
                       </span>
                     </div>
-                    <div className="text-[#5B7399] mt-0.5">
+                    <div className="font-mono text-[11px] text-[#9A9FA3] mt-0.5">
                       {ev.method} · {ev.stopName} {ev.tagRef ? `· ${ev.tagRef}` : ''}
                     </div>
                   </div>
-                  <span className="font-mono text-[#5B7399] tabular-nums shrink-0">{ev.timestamp}</span>
+                  <span className="font-mono text-[#9A9FA3] tabular-nums shrink-0">{ev.timestamp}</span>
                 </div>
               );
             })}
           </div>
         </div>
 
-        <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 space-y-3">
-          <h2 className="text-base font-semibold text-[#0F2957]">Sickness / SOS / Accident Alert Feed</h2>
+        <div className="bg-[#1B1F22]/92 border border-[#2C3237] rounded-xl p-4 space-y-3">
+          <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[#F5F5F2]">Sickness / SOS / Accident Alert Feed</h2>
           {routeAlerts.length === 0 ? (
-            <p className="text-xs text-[#5B7399] py-6 text-center">No safety alerts on route {activeRoute.code}.</p>
+            <p className="text-xs text-[#9A9FA3] py-6 text-center">No safety alerts on route {activeRoute.code}.</p>
           ) : (
-            <div className="divide-y divide-[#EBF2FC]">
+            <div className="divide-y divide-[#2C3237]">
               {routeAlerts.map((al) => (
                 <div key={al.id} className="py-2.5 flex items-start justify-between gap-3 text-xs">
                   <div>
-                    <div className="font-semibold text-[#0F2957] flex items-center gap-1.5">
-                      <span className={`uppercase text-[10px] font-bold ${al.type === 'sickness' ? 'text-amber-700' : 'text-red-700'}`}>
+                    <div className="font-semibold text-[#F5F5F2] flex items-center gap-1.5">
+                      <span className={`font-mono uppercase text-[10px] font-bold ${al.type === 'sickness' ? 'text-[#FFD21F]' : 'text-[#F04444]'}`}>
                         {al.type}
                       </span>
                       <span>· {al.title}</span>
                     </div>
-                    <p className="text-[#5B7399] mt-0.5">{al.message}</p>
-                    <p className="text-[11px] text-[#5B7399] mt-0.5 font-mono tabular-nums">
+                    <p className="text-[#9A9FA3] mt-0.5">{al.message}</p>
+                    <p className="text-[11px] text-[#9A9FA3] mt-0.5 font-mono tabular-nums">
                       {al.locationLabel} · Status: {al.status}
                     </p>
                   </div>
-                  <span className="font-mono text-[#5B7399] tabular-nums shrink-0">{al.timestamp}</span>
+                  <span className="font-mono text-[#9A9FA3] tabular-nums shrink-0">{al.timestamp}</span>
                 </div>
               ))}
             </div>
@@ -557,17 +572,17 @@ export const ParentView = () => {
       </div>
 
       {showAbsentModal && (
-        <div className="fixed inset-0 z-50 bg-[#0F2957]/40 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true">
-          <div className="bg-white rounded-2xl border border-[#DCE7F7] shadow-xl max-w-md w-full p-5 space-y-4">
+        <div className="fixed inset-0 z-50 bg-[#080A0C]/75 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+          <div className="bg-[#1B1F22] rounded-2xl border border-[#2C3237] shadow-2xl max-w-md w-full p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold text-[#0F2957]">Mark {activeChild.name} Not Going</h3>
-              <button type="button" onClick={() => setShowAbsentModal(false)} className="text-[#5B7399] hover:text-[#0F2957]">
+              <h3 className="font-display text-2xl font-bold uppercase tracking-wide text-[#F5F5F2]">Mark {activeChild.name} Not Going</h3>
+              <button type="button" onClick={() => setShowAbsentModal(false)} className="text-[#9A9FA3] hover:text-[#F5F5F2]">
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <p className="text-xs text-[#334E7B]">
-              If no other student is boarding at <strong>{childStopMeta?.stop.name}</strong>, route{' '}
-              <strong>{activeRoute.code}</strong> will automatically skip that stop and recalculate the shortest fuel-efficient path on Google Maps.
+            <p className="text-xs text-[#9A9FA3]">
+              If no other student is boarding at <strong className="text-[#F5F5F2]">{childStopMeta?.stop.name}</strong>, route{' '}
+              <strong className="text-[#FFD21F]">{activeRoute.code}</strong> will automatically skip that stop and recalculate the shortest fuel-efficient path on Google Maps.
             </p>
             <div className="grid grid-cols-2 gap-2">
               {ABSENCE_REASONS.map((r) => (
@@ -577,19 +592,19 @@ export const ParentView = () => {
                   onClick={() => setAbsentReason(r)}
                   className={`px-3 py-2 text-xs font-medium rounded-lg border text-left ${
                     absentReason === r
-                      ? 'bg-[#EFF6FF] border-[#1D4ED8] text-[#1D4ED8]'
-                      : 'bg-white border-[#DCE7F7] text-[#334E7B]'
+                      ? 'bg-[#252A2E] border-[#FFD21F] text-[#FFD21F]'
+                      : 'bg-[#111416] border-[#2C3237] text-[#F5F5F2]'
                   }`}
                 >
                   {r}
                 </button>
               ))}
             </div>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex justify-end gap-2 pt-2 font-mono">
               <button
                 type="button"
                 onClick={() => setShowAbsentModal(false)}
-                className="px-4 py-2 text-xs font-medium text-[#334E7B] hover:bg-[#F3F7FD] rounded-lg"
+                className="px-4 py-2 text-xs font-medium text-[#9A9FA3] hover:text-[#F5F5F2] rounded-lg"
               >
                 Cancel
               </button>
@@ -599,9 +614,9 @@ export const ParentView = () => {
                   markStudentNotGoing(activeChild.id, absentReason, 'Parent App');
                   setShowAbsentModal(false);
                 }}
-                className="px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg"
+                className="px-4 py-2 text-xs font-bold text-[#080A0C] bg-[#FFD21F] hover:bg-[#E6BC10] rounded-lg"
               >
-                Confirm & Optimize Route
+                Confirm & Optimize
               </button>
             </div>
           </div>
@@ -609,19 +624,19 @@ export const ParentView = () => {
       )}
 
       {showAlertModal && (
-        <div className="fixed inset-0 z-50 bg-[#0F2957]/40 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true">
-          <form onSubmit={handleConfirmAlert} className="bg-white rounded-2xl border border-[#DCE7F7] shadow-xl max-w-md w-full p-5 space-y-4">
+        <div className="fixed inset-0 z-50 bg-[#080A0C]/75 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+          <form onSubmit={handleConfirmAlert} className="bg-[#1B1F22] rounded-2xl border border-[#2C3237] shadow-2xl max-w-md w-full p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold text-[#0F2957]">
+              <h3 className="font-display text-2xl font-bold uppercase tracking-wide text-[#F5F5F2]">
                 Send {showAlertModal === 'sos' ? 'SOS' : showAlertModal === 'accident' ? 'Accident' : 'Sickness'} Alert
               </h3>
-              <button type="button" onClick={() => setShowAlertModal(null)} className="text-[#5B7399] hover:text-[#0F2957]">
+              <button type="button" onClick={() => setShowAlertModal(null)} className="text-[#9A9FA3] hover:text-[#F5F5F2]">
                 <X className="w-5 h-5" />
               </button>
             </div>
             {showAlertModal === 'accident' && (
-              <p className="text-xs text-red-800 bg-red-50 border border-red-200 rounded-lg p-2.5 flex items-start gap-2">
-                <Siren className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
+              <p className="text-xs text-[#F5F5F2] bg-[#2A1010] border border-[#F04444]/60 rounded-lg p-2.5 flex items-start gap-2">
+                <Siren className="w-4 h-4 shrink-0 mt-0.5 text-[#F04444]" />
                 <span>
                   Dispatching an accident alert sounds the continuous emergency siren on the Parent screen and pauses bus movement on {activeRoute.code}.
                 </span>
@@ -632,16 +647,16 @@ export const ParentView = () => {
               value={alertNote}
               onChange={(e) => setAlertNote(e.target.value)}
               placeholder={`Describe the ${showAlertModal === 'sos' ? 'SOS' : showAlertModal} situation for ${activeRoute.code}...`}
-              className="w-full border border-[#C9DCF8] rounded-lg p-3 text-xs text-[#0F2957] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+              className="w-full bg-[#111416] border border-[#2C3237] rounded-lg p-3 text-xs text-[#F5F5F2] placeholder:text-[#9A9FA3]/70 focus:outline-none focus:ring-2 focus:ring-[#FFD21F]"
             />
-            <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setShowAlertModal(null)} className="px-4 py-2 text-xs text-[#334E7B]">
+            <div className="flex justify-end gap-2 font-mono">
+              <button type="button" onClick={() => setShowAlertModal(null)} className="px-4 py-2 text-xs text-[#9A9FA3] hover:text-[#F5F5F2]">
                 Cancel
               </button>
               <button
                 type="submit"
-                className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white rounded-lg ${
-                  showAlertModal === 'sickness' ? 'bg-amber-600 hover:bg-amber-700' : 'bg-red-600 hover:bg-red-700'
+                className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg ${
+                  showAlertModal === 'sickness' ? 'bg-[#FFD21F] hover:bg-[#E6BC10] text-[#080A0C]' : 'bg-[#F04444] hover:bg-[#DC2626] text-white'
                 }`}
               >
                 {showAlertModal === 'accident' && <Siren className="w-3.5 h-3.5" />}

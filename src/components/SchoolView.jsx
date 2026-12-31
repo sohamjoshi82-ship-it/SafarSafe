@@ -99,13 +99,13 @@ export const SchoolView = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-[#5B7399]">DPS Pune · Core Control Room</p>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0F2957] mt-0.5">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#9A9FA3]">DPS Pune · Core Control Room</p>
+          <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-wide uppercase text-[#F5F5F2] leading-none mt-1">
             Transport Safety Command
           </h1>
         </div>
 
-        <div className="inline-flex bg-[#EBF2FC] p-1 rounded-lg border border-[#DCE7F7]" role="tablist" aria-label="School tabs">
+        <div className="inline-flex flex-wrap bg-[#111416] p-1 rounded-lg border border-[#2C3237]" role="tablist" aria-label="School tabs">
           {[
             { id: 'routing', label: 'Route Optimization' },
             { id: 'biometrics', label: 'RFID & Biometrics' },
@@ -117,8 +117,8 @@ export const SchoolView = () => {
               role="tab"
               aria-selected={tab === item.id}
               onClick={() => setTab(item.id)}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${
-                tab === item.id ? 'bg-white text-[#1D4ED8] shadow-xs' : 'text-[#334E7B] hover:text-[#0F2957]'
+              className={`font-mono px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${
+                tab === item.id ? 'bg-[#FFD21F] text-[#080A0C]' : 'text-[#9A9FA3] hover:text-[#F5F5F2]'
               }`}
             >
               {item.label}
@@ -128,39 +128,39 @@ export const SchoolView = () => {
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4">
-          <div className="text-xs font-medium text-[#5B7399]">RFID / Biometrics Synced</div>
-          <div className="font-display text-2xl font-bold text-[#0F2957] tabular-nums mt-1">
+        <div className="bg-[#1B1F22]/92 border border-[#2C3237] rounded-xl p-4">
+          <div className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#9A9FA3]">RFID / Biometrics Synced</div>
+          <div className="font-display text-4xl font-extrabold text-[#F5F5F2] tabular-nums mt-1 leading-none">
             {attSummary.verifiedPercent}%
           </div>
-          <div className="text-[11px] text-[#5B7399] mt-0.5 tabular-nums">
+          <div className="font-mono text-[11px] text-[#9A9FA3] mt-1 tabular-nums">
             {attSummary.boarded} boarded · {attSummary.notGoing} not going
           </div>
         </div>
-        <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4">
-          <div className="text-xs font-medium text-[#5B7399]">Distance Saved Today</div>
-          <div className="font-display text-2xl font-bold text-[#1D4ED8] tabular-nums mt-1">
+        <div className="bg-[#1B1F22]/92 border border-[#2C3237] rounded-xl p-4">
+          <div className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#9A9FA3]">Distance Saved Today</div>
+          <div className="font-display text-4xl font-extrabold text-[#FFD21F] tabular-nums mt-1 leading-none">
             {totalDistanceSaved.toFixed(1)} km
           </div>
-          <div className="text-[11px] text-[#5B7399] mt-0.5 tabular-nums">
+          <div className="font-mono text-[11px] text-[#9A9FA3] mt-1 tabular-nums">
             {totalSkippedStops} absent stop{totalSkippedStops === 1 ? '' : 's'} skipped
           </div>
         </div>
-        <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4">
-          <div className="text-xs font-medium text-[#5B7399]">Fuel & Cost Saved</div>
-          <div className="font-display text-2xl font-bold text-emerald-700 tabular-nums mt-1">
+        <div className="bg-[#1B1F22]/92 border border-[#2C3237] rounded-xl p-4">
+          <div className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#9A9FA3]">Fuel & Cost Saved</div>
+          <div className="font-display text-4xl font-extrabold text-[#4ADE80] tabular-nums mt-1 leading-none">
             {totalFuelSaved.toFixed(2)} L
           </div>
-          <div className="text-[11px] text-[#5B7399] mt-0.5 tabular-nums">
+          <div className="font-mono text-[11px] text-[#9A9FA3] mt-1 tabular-nums">
             {formatINR(totalCostSaved)} saved this trip
           </div>
         </div>
-        <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4">
-          <div className="text-xs font-medium text-[#5B7399]">Active Safety Alerts</div>
-          <div className={`font-display text-2xl font-bold tabular-nums mt-1 ${alertSummary.totalActive > 0 ? 'text-[#DC2626]' : 'text-[#0F2957]'}`}>
+        <div className="bg-[#1B1F22]/92 border border-[#2C3237] rounded-xl p-4">
+          <div className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#9A9FA3]">Active Safety Alerts</div>
+          <div className={`font-display text-4xl font-extrabold tabular-nums mt-1 leading-none ${alertSummary.totalActive > 0 ? 'text-[#F04444]' : 'text-[#4ADE80]'}`}>
             {alertSummary.totalActive}
           </div>
-          <div className="text-[11px] text-[#5B7399] mt-0.5 tabular-nums">
+          <div className="font-mono text-[11px] text-[#9A9FA3] mt-1 tabular-nums">
             {alertSummary.sickness} sick · {alertSummary.sos} SOS · {alertSummary.accident} accident
           </div>
         </div>
@@ -168,10 +168,10 @@ export const SchoolView = () => {
 
       {tab === 'routing' && (
         <div className="space-y-6">
-          <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 space-y-3">
+          <div className="bg-[#1B1F22]/92 border border-[#2C3237] rounded-xl p-4 space-y-3">
             <div>
-              <h2 className="text-base font-semibold text-[#0F2957]">All-Route Optimized Fleet Map</h2>
-              <p className="text-xs text-[#5B7399]">
+              <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[#F5F5F2]">All-Route Optimized Fleet Map</h2>
+              <p className="text-xs text-[#9A9FA3]">
                 Absent students automatically remove unnecessary stops; dashed lines show bypassed fuel-wasting detours.
               </p>
             </div>
@@ -187,17 +187,17 @@ export const SchoolView = () => {
 
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#334E7B]">Select route to inspect before vs. after savings</span>
-              <div className="inline-flex bg-[#EBF2FC] p-1 rounded-lg border border-[#DCE7F7]">
+              <span className="font-mono text-xs font-medium text-[#9A9FA3]">Select route to inspect before vs. after savings</span>
+              <div className="inline-flex bg-[#111416] p-1 rounded-lg border border-[#2C3237]">
                 {routes.map((r) => (
                   <button
                     key={r.id}
                     type="button"
                     onClick={() => setSelectedMapRouteId(r.id)}
-                    className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors ${
+                    className={`font-mono px-3 py-1 rounded-md text-xs font-semibold transition-colors ${
                       selectedMapRouteId === r.id
-                        ? 'bg-white text-[#1D4ED8] shadow-xs'
-                        : 'text-[#334E7B] hover:text-[#0F2957]'
+                        ? 'bg-[#FFD21F] text-[#080A0C]'
+                        : 'text-[#9A9FA3] hover:text-[#F5F5F2]'
                     }`}
                   >
                     {r.code}
@@ -221,23 +221,23 @@ export const SchoolView = () => {
             onSelectRoute={setSelectedMapRouteId}
           />
 
-          <div className="bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs overflow-hidden">
-            <div className="p-4 border-b border-[#EBF2FC] flex items-center justify-between">
-              <h2 className="text-base font-semibold text-[#0F2957]">Fuel Optimization Breakdown by Route</h2>
-              <Fuel className="w-4 h-4 text-emerald-600" />
+          <div className="bg-[#1B1F22]/92 border border-[#2C3237] rounded-xl overflow-hidden">
+            <div className="p-4 border-b border-[#2C3237] flex items-center justify-between">
+              <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[#F5F5F2]">Fuel Optimization Breakdown by Route</h2>
+              <Fuel className="w-4 h-4 text-[#4ADE80]" />
             </div>
-            <div className="divide-y divide-[#EBF2FC]">
+            <div className="divide-y divide-[#2C3237]">
               {routes.map((route) => {
                 const opt = optimizations[route.id];
                 return (
                   <div key={route.id} className="p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
                     <div className="lg:col-span-4">
-                      <div className="font-semibold text-sm text-[#0F2957]">
-                        {route.code} · {route.vehicleNumber}
+                      <div className="font-semibold text-sm text-[#F5F5F2]">
+                        <span className="font-mono text-[#FFD21F]">{route.code}</span> · {route.vehicleNumber}
                       </div>
-                      <div className="text-xs text-[#5B7399] mt-0.5">{route.name}</div>
+                      <div className="text-xs text-[#9A9FA3] mt-0.5">{route.name}</div>
                       {opt.skippedStops.length > 0 && (
-                        <div className="text-[11px] font-medium text-amber-800 mt-1">
+                        <div className="font-mono text-[11px] font-medium text-[#FFD21F] mt-1">
                           Skipped: {opt.skippedStops.map((s) => s.name).join(', ')}
                         </div>
                       )}
@@ -252,18 +252,18 @@ export const SchoolView = () => {
                         delayed={route.activeStatus === 'alert'}
                       />
                     </div>
-                    <div className="lg:col-span-4 grid grid-cols-3 gap-2 text-right text-xs tabular-nums">
+                    <div className="lg:col-span-4 grid grid-cols-3 gap-2 text-right font-mono text-xs tabular-nums">
                       <div>
-                        <div className="text-[#5B7399]">Saved km</div>
-                        <div className="font-bold text-[#1D4ED8]">{opt.distanceSavedKm.toFixed(1)} km</div>
+                        <div className="text-[#9A9FA3] text-[10px] uppercase">Saved km</div>
+                        <div className="font-bold text-[#FFD21F]">{opt.distanceSavedKm.toFixed(1)} km</div>
                       </div>
                       <div>
-                        <div className="text-[#5B7399]">Fuel Saved</div>
-                        <div className="font-bold text-emerald-700">{opt.fuelSavedLitres.toFixed(2)} L</div>
+                        <div className="text-[#9A9FA3] text-[10px] uppercase">Fuel Saved</div>
+                        <div className="font-bold text-[#4ADE80]">{opt.fuelSavedLitres.toFixed(2)} L</div>
                       </div>
                       <div>
-                        <div className="text-[#5B7399]">CO₂ Avoided</div>
-                        <div className="font-bold text-[#0F2957]">{opt.co2SavedKg.toFixed(2)} kg</div>
+                        <div className="text-[#9A9FA3] text-[10px] uppercase">CO₂ Avoided</div>
+                        <div className="font-bold text-[#F5F5F2]">{opt.co2SavedKg.toFixed(2)} kg</div>
                       </div>
                     </div>
                   </div>
@@ -276,18 +276,18 @@ export const SchoolView = () => {
 
       {tab === 'biometrics' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-8 bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs overflow-hidden">
-            <div className="p-4 border-b border-[#EBF2FC] flex flex-wrap items-center justify-between gap-3">
+          <div className="lg:col-span-8 bg-[#1B1F22]/92 border border-[#2C3237] rounded-xl overflow-hidden">
+            <div className="p-4 border-b border-[#2C3237] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Fingerprint className="w-4 h-4 text-[#1D4ED8]" />
-                <h2 className="text-base font-semibold text-[#0F2957]">Student RFID & Biometrics Roster</h2>
+                <Fingerprint className="w-4 h-4 text-[#FFD21F]" />
+                <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[#F5F5F2]">Student RFID & Biometrics Roster</h2>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 font-mono">
                 <select
                   aria-label="Default scan method"
                   value={quickMethod}
                   onChange={(e) => setQuickMethod(e.target.value)}
-                  className="border border-[#C9DCF8] rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#0F2957]"
+                  className="bg-[#252A2E] border border-[#2C3237] rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#F5F5F2]"
                 >
                   <option value="RFID Card">RFID Card</option>
                   <option value="Fingerprint">Fingerprint</option>
@@ -296,7 +296,7 @@ export const SchoolView = () => {
                 <button
                   type="button"
                   onClick={handleExportRosterCsv}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#C9DCF8] bg-[#EFF6FF] text-[#1D4ED8] hover:bg-[#DBEAFE] whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#FFD21F]/40 bg-[#252A2E] text-[#FFD21F] hover:border-[#FFD21F] whitespace-nowrap"
                 >
                   <Download className="w-3.5 h-3.5" />
                   Export Roster CSV
@@ -305,7 +305,7 @@ export const SchoolView = () => {
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
-                <thead className="bg-[#F6F9FE] border-b border-[#DCE7F7] text-[#334E7B]">
+                <thead className="bg-[#111416] border-b border-[#2C3237] font-mono text-[10px] uppercase tracking-wider text-[#9A9FA3]">
                   <tr>
                     <th className="py-2.5 px-4">Student</th>
                     <th className="py-2.5 px-4">Route / Stop</th>
@@ -314,40 +314,40 @@ export const SchoolView = () => {
                     <th className="py-2.5 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EBF2FC]">
+                <tbody className="divide-y divide-[#2C3237]">
                   {students.map((stu) => {
                     const route = routes.find((r) => r.id === stu.routeId);
                     const stop = route?.stops.find((st) => st.id === stu.stopId);
                     const absent = stu.attendanceStatus === 'on_leave';
                     return (
-                      <tr key={stu.id} className="hover:bg-[#F8FBFF]">
-                        <td className="py-3 px-4 font-semibold text-[#0F2957]">{stu.name}</td>
-                        <td className="py-3 px-4 text-[#334E7B]">
-                          {route?.code} · {stop?.name}
+                      <tr key={stu.id} className="hover:bg-[#252A2E]/60">
+                        <td className="py-3 px-4 font-semibold text-[#F5F5F2]">{stu.name}</td>
+                        <td className="py-3 px-4 text-[#9A9FA3]">
+                          <span className="font-mono text-[#FFD21F]">{route?.code}</span> · {stop?.name}
                         </td>
-                        <td className="py-3 px-4 font-mono text-[#5B7399] tabular-nums">
+                        <td className="py-3 px-4 font-mono text-[#9A9FA3] tabular-nums">
                           {stu.rfidTag} / {stu.biometricId}
                         </td>
-                        <td className="py-3 px-4">
-                          {stu.attendanceStatus === 'boarded' && <span className="font-semibold text-emerald-700">Boarded ({stu.lastScanMethod})</span>}
-                          {stu.attendanceStatus === 'alighted' && <span className="font-semibold text-[#1D4ED8]">Alighted</span>}
-                          {stu.attendanceStatus === 'on_leave' && <span className="font-semibold text-amber-700">Not Going</span>}
-                          {stu.attendanceStatus === 'awaiting' && <span className="text-[#5B7399]">Awaiting Scan</span>}
+                        <td className="py-3 px-4 font-mono">
+                          {stu.attendanceStatus === 'boarded' && <span className="font-semibold text-[#4ADE80]">Boarded ({stu.lastScanMethod})</span>}
+                          {stu.attendanceStatus === 'alighted' && <span className="font-semibold text-[#F5F5F2]">Alighted</span>}
+                          {stu.attendanceStatus === 'on_leave' && <span className="font-semibold text-[#FFD21F]">Not Going</span>}
+                          {stu.attendanceStatus === 'awaiting' && <span className="text-[#9A9FA3]">Awaiting Scan</span>}
                         </td>
-                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <td className="py-3 px-4 text-right whitespace-nowrap font-mono">
                           {!absent ? (
                             <div className="inline-flex items-center gap-1.5">
                               <button
                                 type="button"
                                 onClick={() => setActiveScan({ student: stu, route })}
-                                className="px-2.5 py-1 rounded bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-semibold"
+                                className="px-2.5 py-1 rounded bg-[#FFD21F] hover:bg-[#E6BC10] text-[#080A0C] font-bold"
                               >
                                 Scan In
                               </button>
                               <button
                                 type="button"
                                 onClick={() => markStudentNotGoing(stu.id, 'School desk marked absent', 'School Desk')}
-                                className="inline-flex items-center gap-1 px-2 py-1 rounded border border-amber-300 text-amber-800 hover:bg-amber-50 font-medium"
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded border border-[#FFD21F]/40 text-[#FFD21F] hover:bg-[#252A2E] font-medium"
                               >
                                 <UserX className="w-3 h-3" />
                                 Absent
@@ -357,7 +357,7 @@ export const SchoolView = () => {
                             <button
                               type="button"
                               onClick={() => restoreStudentGoing(stu.id, 'School Desk')}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#EFF6FF] border border-[#93C5FD] text-[#1D4ED8] font-semibold"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#10241A] border border-[#4ADE80]/40 text-[#4ADE80] font-semibold"
                             >
                               <RotateCcw className="w-3 h-3" />
                               Restore
@@ -372,30 +372,30 @@ export const SchoolView = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-4 bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 space-y-3">
+          <div className="lg:col-span-4 bg-[#1B1F22]/92 border border-[#2C3237] rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base font-semibold text-[#0F2957]">Live Verification Log</h2>
+              <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[#F5F5F2]">Live Verification Log</h2>
               <button
                 type="button"
                 onClick={handleExportHistoryCsv}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold rounded-lg border border-[#C9DCF8] bg-[#EFF6FF] text-[#1D4ED8] hover:bg-[#DBEAFE] whitespace-nowrap"
+                className="font-mono inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold rounded-lg border border-[#FFD21F]/40 bg-[#252A2E] text-[#FFD21F] hover:border-[#FFD21F] whitespace-nowrap"
               >
                 <Download className="w-3 h-3" />
                 Export Log CSV
               </button>
             </div>
-            <div className="divide-y divide-[#EBF2FC]">
+            <div className="divide-y divide-[#2C3237]">
               {attendanceEvents.slice(0, 10).map((ev) => {
                 const stu = students.find((s) => s.id === ev.studentId);
                 return (
                   <div key={ev.id} className="py-2.5 flex items-start justify-between gap-2 text-xs">
                     <div>
-                      <div className="font-semibold text-[#0F2957]">{stu?.name ?? 'Student'}</div>
-                      <div className="text-[#5B7399]">
+                      <div className="font-semibold text-[#F5F5F2]">{stu?.name ?? 'Student'}</div>
+                      <div className="font-mono text-[11px] text-[#9A9FA3]">
                         {ev.type.replace('_', ' ')} · {ev.method}
                       </div>
                     </div>
-                    <span className="font-mono text-[#5B7399] tabular-nums shrink-0">{ev.timestamp}</span>
+                    <span className="font-mono text-[#9A9FA3] tabular-nums shrink-0">{ev.timestamp}</span>
                   </div>
                 );
               })}
@@ -406,10 +406,10 @@ export const SchoolView = () => {
 
       {tab === 'alerts' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-4 bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4">
-            <h2 className="text-base font-semibold text-[#0F2957] mb-3">Dispatch Alert to Parents</h2>
+          <div className="lg:col-span-4 bg-[#1B1F22]/92 border border-[#2C3237] rounded-xl p-4">
+            <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[#F5F5F2] mb-3">Dispatch Alert to Parents</h2>
             <form onSubmit={handleDispatch} className="space-y-3">
-              <div className="grid grid-cols-3 gap-1.5">
+              <div className="grid grid-cols-3 gap-1.5 font-mono">
                 {[
                   { id: 'sickness', label: 'Sickness' },
                   { id: 'sos', label: 'SOS' },
@@ -419,12 +419,12 @@ export const SchoolView = () => {
                     key={t.id}
                     type="button"
                     onClick={() => setDispatchType(t.id)}
-                    className={`py-2 rounded-lg text-xs font-semibold border ${
+                    className={`py-2 rounded-lg text-xs font-bold border ${
                       dispatchType === t.id
                         ? t.id === 'sickness'
-                          ? 'bg-amber-600 text-white border-amber-700'
-                          : 'bg-red-600 text-white border-red-700'
-                        : 'bg-[#F6F9FE] text-[#334E7B] border-[#DCE7F7]'
+                          ? 'bg-[#FFD21F] text-[#080A0C] border-[#FFD21F]'
+                          : 'bg-[#F04444] text-white border-[#F04444]'
+                        : 'bg-[#252A2E] text-[#9A9FA3] border-[#2C3237]'
                     }`}
                   >
                     {t.label}
@@ -434,7 +434,7 @@ export const SchoolView = () => {
               <select
                 value={dispatchRouteId}
                 onChange={(e) => setDispatchRouteId(e.target.value)}
-                className="w-full border border-[#C9DCF8] rounded-lg px-3 py-2 text-xs text-[#0F2957]"
+                className="w-full font-mono bg-[#111416] border border-[#2C3237] rounded-lg px-3 py-2 text-xs text-[#F5F5F2]"
               >
                 {routes.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -448,12 +448,12 @@ export const SchoolView = () => {
                 value={dispatchMessage}
                 onChange={(e) => setDispatchMessage(e.target.value)}
                 placeholder="Write alert details sent immediately to every parent on this route..."
-                className="w-full border border-[#C9DCF8] rounded-lg p-3 text-xs text-[#0F2957]"
+                className="w-full bg-[#111416] border border-[#2C3237] rounded-lg p-3 text-xs text-[#F5F5F2] placeholder:text-[#9A9FA3]/70"
               />
               <button
                 type="submit"
-                className={`w-full py-2.5 rounded-lg text-xs font-semibold text-white ${
-                  dispatchType === 'sickness' ? 'bg-amber-600 hover:bg-amber-700' : 'bg-red-600 hover:bg-red-700'
+                className={`font-mono w-full py-2.5 rounded-lg text-xs font-bold uppercase tracking-wide ${
+                  dispatchType === 'sickness' ? 'bg-[#FFD21F] hover:bg-[#E6BC10] text-[#080A0C]' : 'bg-[#F04444] hover:bg-[#DC2626] text-white'
                 }`}
               >
                 Send {dispatchType.toUpperCase()} Alert to Parents
@@ -461,10 +461,10 @@ export const SchoolView = () => {
             </form>
           </div>
 
-          <div className="lg:col-span-8 bg-white/90 border border-[#DCE7F7] rounded-xl shadow-xs p-4 space-y-4">
+          <div className="lg:col-span-8 bg-[#1B1F22]/92 border border-[#2C3237] rounded-xl p-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-semibold text-[#0F2957]">Safety Alert History & Response</h2>
-              <div className="flex gap-1.5">
+              <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[#F5F5F2]">Safety Alert History & Response</h2>
+              <div className="flex gap-1.5 font-mono">
                 {[
                   { id: 'all', label: 'All' },
                   { id: 'sickness', label: 'Sickness' },
@@ -477,8 +477,8 @@ export const SchoolView = () => {
                     onClick={() => setAlertFilter(f.id)}
                     className={`px-2.5 py-1 rounded-md text-xs font-semibold border ${
                       alertFilter === f.id
-                        ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
-                        : 'bg-[#F6F9FE] text-[#334E7B] border-[#DCE7F7]'
+                        ? 'bg-[#FFD21F] text-[#080A0C] border-[#FFD21F]'
+                        : 'bg-[#252A2E] text-[#9A9FA3] border-[#2C3237]'
                     }`}
                   >
                     {f.label}
@@ -488,7 +488,7 @@ export const SchoolView = () => {
             </div>
 
             {filteredAlerts.length === 0 ? (
-              <p className="text-xs text-[#5B7399] py-8 text-center">No alerts in this category.</p>
+              <p className="text-xs text-[#9A9FA3] py-8 text-center">No alerts in this category.</p>
             ) : (
               <div className="space-y-4">
                 {filteredAlerts.map((al) => {
