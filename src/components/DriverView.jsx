@@ -6,6 +6,8 @@ import {
   Fuel,
   HeartPulse,
   Leaf,
+  MapPin,
+  Navigation,
   RotateCcw,
   ScanFace,
   Siren,
@@ -14,7 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { useTransport } from '../context/TransportContext';
-import { formatINR } from '../utils/transportLogic';
+import { formatINR, getNextActiveStop } from '../utils/transportLogic';
 import { ScanSimulatorModal } from './ScanSimulatorModal';
 import { SchoolBusProgressBar } from './SchoolBusProgressBar';
 
@@ -42,6 +44,7 @@ export const DriverView = () => {
   const driver = drivers.find((d) => d.id === route.driverId);
   const opt = optimizations[route.id];
   const routeStudents = students.filter((s) => s.routeId === route.id);
+  const nextStop = getNextActiveStop(route, opt, students);
 
   const [scanMethod, setScanMethod] = useState('RFID Card');
   const [activeScan, setActiveScan] = useState(null); // { student, action }
@@ -109,6 +112,154 @@ export const DriverView = () => {
           }))}
         />
       </div>
+
+      {nextStop && (
+        <section
+          aria-label="Next stop boarding checklist"
+          className="bg-[#1B1F22]/92 border border-[#FFD21F]/45 rounded-xl p-4 sm:p-5 space-y-4"
+        >
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="w-11 h-11 rounded-xl bg-[#FFD21F] text-[#080A0C] flex items-center justify-center shrink-0">
+                <Navigation className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#252A2E] border border-[#FFD21F]/45 text-[#FFD21F]">
+                    Next Stop · {nextStop.stopNumber} of {nextStop.totalActiveStops}
+                  </span>
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#9A9FA3]">
+                    Scheduled {nextStop.stop.scheduledTime}
+                  </span>
+                  {nextStop.skippedAhead.length > 0 && (
+                    <span className="font-mono text-[10px] font-semibold text-[#4ADE80]">
+                      · Bypassing {nextStop.skippedAhead.length} empty stop{nextStop.skippedAhead.length === 1 ? '' : 's'}
+                    </span>
+                  )}
+                </div>
+                <h2 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-wide text-[#F5F5F2] leading-tight mt-1">
+                  {nextStop.stop.name}
+                </h2>
+                <p className="text-xs text-[#9A9FA3] flex items-center gap-1.5 mt-0.5">
+                  <MapPin className="w-3.5 h-3.5 text-[#FFD21F] shrink-0" />
+                  {nextStop.stop.area} · {nextStop.stopsRemaining} stop{nextStop.stopsRemaining === 1 ? '' : 's'} remaining after this
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-4 shrink-0 border-t md:border-t-0 md:border-l border-[#2C3237] pt-3 md:pt-0 md:pl-5">
+              <div>
+                <div className="font-mono text-[10px] uppercase tracking-wider text-[#9A9FA3]">ETA</div>
+                <div className={`font-display text-3xl font-extrabold tabular-nums leading-none mt-0.5 ${nextStop.isArrivingNow ? 'text-[#4ADE80]' : 'text-[#FFD21F]'}`}>
+                  {nextStop.isArrivingNow ? 'Arriving' : `${nextStop.etaMinutes} min`}
+                </div>
+              </div>
+              <div>
+                <div className="font-mono text-[10px] uppercase tracking-wider text-[#9A9FA3]">Checked In</div>
+                <div className="font-display text-3xl font-extrabold text-[#F5F5F2] tabular-nums leading-none mt-0.5">
+                  {nextStop.boardedCount}/{nextStop.assignedStudents.length}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t border-[#2C3237] pt-3 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#9A9FA3]">
+                Stop Boarding Checklist ({nextStop.assignedStudents.length} student{nextStop.assignedStudents.length === 1 ? '' : 's'})
+              </span>
+              <span className="font-mono text-[10px] text-[#9A9FA3]">Active method: {scanMethod}</span>
+            </div>
+
+            {nextStop.assignedStudents.length === 0 ? (
+              <p className="text-xs text-[#9A9FA3] py-2">No students assigned to this stop.</p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                {nextStop.assignedStudents.map((stu) => {
+                  const isBoarded = stu.attendanceStatus === 'boarded';
+                  const isAbsent = stu.attendanceStatus === 'on_leave';
+                  return (
+                    <div
+                      key={stu.id}
+                      className={`rounded-lg border p-3 flex flex-wrap items-center justify-between gap-2 ${
+                        isBoarded
+                          ? 'bg-[#10241A]/80 border-[#4ADE80]/40'
+                          : isAbsent
+                            ? 'bg-[#111416] border-[#2C3237] border-dashed'
+                            : 'bg-[#252A2E] border-[#2C3237]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 font-mono text-xs font-bold ${
+                            isBoarded
+                              ? 'bg-[#4ADE80] text-[#080A0C]'
+                              : isAbsent
+                                ? 'bg-[#1B1F22] text-[#9A9FA3]'
+                                : 'bg-[#111416] text-[#FFD21F] border border-[#FFD21F]/40'
+                          }`}
+                        >
+                          {isBoarded ? <CheckCircle2 className="w-4 h-4" /> : stu.name.slice(0, 1)}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold text-[#F5F5F2] truncate">{stu.name}</div>
+                          <div className="font-mono text-[10px] text-[#9A9FA3] tabular-nums">
+                            {stu.rfidTag} ·{' '}
+                            {isBoarded
+                              ? `Boarded (${stu.lastScanMethod})`
+                              : isAbsent
+                                ? 'Marked absent'
+                                : stu.attendanceStatus === 'alighted'
+                                  ? 'Alighted'
+                                  : 'Pending scan'}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 font-mono shrink-0">
+                        {isAbsent ? (
+                          <button
+                            type="button"
+                            onClick={() => restoreStudentGoing(stu.id, 'Driver Console')}
+                            className="px-2.5 py-1.5 text-[11px] font-bold rounded-md bg-[#10241A] border border-[#4ADE80]/40 text-[#4ADE80]"
+                          >
+                            Restore
+                          </button>
+                        ) : isBoarded ? (
+                          <button
+                            type="button"
+                            onClick={() => setActiveScan({ student: stu, action: 'alighted' })}
+                            className="px-2.5 py-1.5 text-[11px] font-semibold rounded-md bg-[#1B1F22] border border-[#2C3237] text-[#F5F5F2] hover:border-[#FFD21F]"
+                          >
+                            Scan Exit
+                          </button>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setActiveScan({ student: stu, action: 'boarded' })}
+                              className="px-2.5 py-1.5 text-[11px] font-bold rounded-md bg-[#FFD21F] hover:bg-[#E6BC10] text-[#080A0C]"
+                            >
+                              Board
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => markStudentNotGoing(stu.id, 'No-show at stop', 'Driver Console')}
+                              className="px-2 py-1.5 text-[11px] font-semibold rounded-md border border-[#FFD21F]/35 text-[#FFD21F] hover:bg-[#1B1F22]"
+                            >
+                              Absent
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       <div className="bg-[#1B1F22]/92 border border-[#2C3237] rounded-xl p-4 space-y-3">
         <div>

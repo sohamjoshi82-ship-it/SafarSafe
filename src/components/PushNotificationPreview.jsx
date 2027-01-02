@@ -11,6 +11,7 @@ import {
   Flashlight,
   MapPin,
   Phone,
+  Radio,
   Send,
   ShieldCheck,
   Smartphone,
@@ -20,7 +21,7 @@ import {
   Wifi,
   X,
 } from 'lucide-react';
-import { buildArrivalPushPayload } from '../utils/transportLogic';
+import { buildArrivalPushPayload, evaluateArrivalTrigger } from '../utils/transportLogic';
 import { playPushNotificationChime } from '../utils/soundEffects';
 
 const ALERT_STAGES = [
@@ -90,6 +91,9 @@ export const PushNotificationPreview = ({
   route,
   stopName,
   etaMinutes,
+  routeProgress = 0,
+  stopProgress = -1,
+  attendanceStatus = 'awaiting',
   isNotGoing,
   driver,
   soundEnabled,
@@ -98,6 +102,7 @@ export const PushNotificationPreview = ({
   const [stage, setStage] = useState('approaching');
   const [platform, setPlatform] = useState('ios');
   const [leadMode, setLeadMode] = useState('live');
+  const [autoFireEnabled, setAutoFireEnabled] = useState(true);
   const [playSound, setPlaySound] = useState(true);
   const [simulateVibrate, setSimulateVibrate] = useState(true);
   const [activeNotification, setActiveNotification] = useState(null);
@@ -105,6 +110,8 @@ export const PushNotificationPreview = ({
   const [actionFeedback, setActionFeedback] = useState('');
   const [testHistory, setTestHistory] = useState([]);
   const [now, setNow] = useState(() => new Date());
+  const firedStagesRef = useRef([]);
+  const prevProgressRef = useRef(routeProgress);
   const vibrateTimerRef = useRef(null);
   const feedbackTimerRef = useRef(null);
 
@@ -142,6 +149,13 @@ export const PushNotificationPreview = ({
     [child?.name, route?.code, route?.vehicleNumber, stopName, effectiveEta, stage, isNotGoing, driver?.name]
   );
 
+  // Reset auto-fire tracking when switching children/routes
+  useEffect(() => {
+    firedStagesRef.current = [];
+    prevProgressRef.current = routeProgress;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [child?.id, route?.id]);
+
   // Keep live preview in sync when the parent switches child or route
   useEffect(() => {
     if (!activeNotification) return;
@@ -151,23 +165,26 @@ export const PushNotificationPreview = ({
             ...draftPayload,
             instanceKey: prev.instanceKey,
             sentAt: prev.sentAt,
+            isAuto: prev.isAuto,
           }
         : null
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [child?.id, route?.id, isNotGoing]);
 
-  const triggerTestPush = (overrideStage) => {
+  const triggerTestPush = (overrideStage, options = {}) => {
+    const { isAuto = false } = options;
     const targetStage = typeof overrideStage === 'string' ? overrideStage : stage;
-    if (targetStage !== stage) setStage(targetStage);
+    if (!isAuto && targetStage !== stage) setStage(targetStage);
 
     const sentDate = new Date();
+    const etaForPayload = isAuto ? Math.max(1, etaMinutes || 3) : effectiveEta;
     const payload = buildArrivalPushPayload({
       studentName: child?.name,
       routeCode: route?.code,
       vehicleNumber: route?.vehicleNumber,
       stopName,
-      etaMinutes: effectiveEta,
+      etaMinutes: etaForPayload,
       stage: targetStage,
       isNotGoing,
       driverName: driver?.name,
@@ -178,6 +195,7 @@ export const PushNotificationPreview = ({
     setActiveNotification({
       ...payload,
       instanceKey,
+      isAuto,
       sentAt: formatShortTime(sentDate),
     });
     setActionFeedback('');
@@ -190,9 +208,10 @@ export const PushNotificationPreview = ({
         accent: payload.accent,
         title: payload.title,
         platform,
+        isAuto,
         time: formatShortTime(sentDate),
       },
-      ...prev.slice(0, 2),
+      ...prev.slice(0, 3),
     ]);
 
     if (playSound && soundEnabled) {
@@ -206,7 +225,7 @@ export const PushNotificationPreview = ({
         setIsVibrating(true);
         vibrateTimerRef.current = window.setTimeout(() => setIsVibrating(false), 420);
       });
-      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      if (!isAuto && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
         try {
           navigator.vibrate([80, 40, 80]);
         } catch {
@@ -215,6 +234,35 @@ export const PushNotificationPreview = ({
       }
     }
   };
+
+  // Auto-fire arrival notifications as the live bus moves toward/past the stop
+  useEffect(() => {
+    if (!autoFireEnabled) return;
+    if (prevProgressRef.current - routeProgress > 0.1) {
+      firedStagesRef.current = [];
+    }
+    prevProgressRef.current = routeProgress;
+
+    const { stage: nextStage, shouldReset } = evaluateArrivalTrigger({
+      routeProgress,
+      stopProgress,
+      etaMinutes,
+      attendanceStatus,
+      isNotGoing,
+      firedStages: firedStagesRef.current,
+    });
+
+    if (shouldReset) {
+      firedStagesRef.current = [];
+      return;
+    }
+
+    if (nextStage) {
+      firedStagesRef.current = [...firedStagesRef.current, nextStage];
+      triggerTestPush(nextStage, { isAuto: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoFireEnabled, routeProgress, stopProgress, etaMinutes, attendanceStatus, isNotGoing, child?.id]);
 
   const handleNotificationAction = () => {
     if (!activeNotification) return;
@@ -262,9 +310,19 @@ export const PushNotificationPreview = ({
                 <span className="text-[#F5F5F2] font-medium">{child?.name}</span> ({route?.code}).
               </p>
             </div>
-            <span className="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#111416] border border-[#2C3237] text-[#9A9FA3]">
-              Simulated Preview
-            </span>
+            <button
+              type="button"
+              onClick={() => setAutoFireEnabled((prev) => !prev)}
+              aria-pressed={autoFireEnabled}
+              className={`font-mono inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded border transition-colors ${
+                autoFireEnabled
+                  ? 'bg-[#10241A] border-[#4ADE80]/50 text-[#4ADE80]'
+                  : 'bg-[#111416] border-[#2C3237] text-[#9A9FA3] hover:text-[#F5F5F2]'
+              }`}
+            >
+              <Radio className={`w-3 h-3 ${autoFireEnabled ? 'animate-pulse' : ''}`} />
+              {autoFireEnabled ? 'Auto-Fire Live' : 'Manual Only'}
+            </button>
           </div>
 
           {/* Alert Stage Selector */}
@@ -437,6 +495,11 @@ export const PushNotificationPreview = ({
                       <div className="flex items-center gap-2 min-w-0">
                         <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${style.dot}`} />
                         <span className="font-medium text-[#F5F5F2] truncate">{entry.title}</span>
+                        {entry.isAuto && (
+                          <span className="font-mono text-[9px] font-bold uppercase text-[#4ADE80] px-1.5 py-0.5 rounded bg-[#10241A] border border-[#4ADE80]/35 shrink-0">
+                            auto
+                          </span>
+                        )}
                         <span className="hidden sm:inline font-mono text-[9px] uppercase text-[#9A9FA3] px-1.5 py-0.5 rounded bg-[#1B1F22] border border-[#2C3237] shrink-0">
                           {entry.platform}
                         </span>

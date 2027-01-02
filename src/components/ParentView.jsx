@@ -503,6 +503,9 @@ export const ParentView = () => {
         route={activeRoute}
         stopName={childStopMeta?.stop.name ?? 'Assigned stop'}
         etaMinutes={etaMinutes}
+        routeProgress={activeRoute.progress}
+        stopProgress={childStopMeta?.progress ?? -1}
+        attendanceStatus={activeChild.attendanceStatus}
         isNotGoing={isNotGoing}
         driver={driver}
         soundEnabled={soundEnabled}

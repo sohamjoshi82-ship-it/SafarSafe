@@ -127,6 +127,7 @@ export const TransportProvider = ({ children }) => {
   const [selectedDriverRouteId, setSelectedDriverRouteId] = useState('r-04');
   const [measuredRoadDistances, setMeasuredRoadDistances] = useState({});
   const [silencedSirenIds, setSilencedSirenIds] = useState([]);
+  const [activeScenarioId, setActiveScenarioId] = useState('morning_rush');
   const [toastMessage, setToastMessage] = useState(null);
 
   const toastTimerRef = useRef(null);
@@ -564,9 +565,136 @@ export const TransportProvider = ({ children }) => {
     window.localStorage.removeItem('safarsafe_core_v3');
     window.localStorage.removeItem('safarsafe_core_v2');
     setSilencedSirenIds([]);
+    setActiveScenarioId('morning_rush');
     setState(getDefaults());
     showToast('Demo reset to morning dispatch baseline.', 'info');
   }, [showToast]);
+
+  const applyPitchScenario = useCallback(
+    (scenarioId) => {
+      const ts = getCurrentTimeLabel();
+      setSilencedSirenIds([]);
+      setActiveScenarioId(scenarioId);
+
+      if (scenarioId === 'morning_rush') {
+        setState((prev) => ({
+          ...getDefaults(),
+          soundEnabled: prev.soundEnabled,
+          bg3dEnabled: prev.bg3dEnabled,
+          routes: INITIAL_ROUTES.map((r) => ({ ...r })),
+        }));
+        setSimulationRunning(true);
+        showToast('Scenario loaded: Morning Pickup rush active across all 3 routes.', 'success');
+        return;
+      }
+
+      if (scenarioId === 'fuel_saver') {
+        setState((prev) => ({
+          ...prev,
+          soundEnabled: prev.soundEnabled,
+          bg3dEnabled: prev.bg3dEnabled,
+          routes: INITIAL_ROUTES.map((r) => ({ ...r, activeStatus: 'en_route' })),
+          students: INITIAL_STUDENTS.map((s) => {
+            if (s.id === 'stu-diya' || s.id === 'stu-vihaan' || s.id === 'stu-saanvi' || s.id === 'stu-arjun') {
+              return {
+                ...s,
+                attendanceStatus: 'on_leave',
+                leaveReason: s.leaveReason || 'Parent app absence — route optimized',
+              };
+            }
+            return { ...s };
+          }),
+          alerts: [
+            INITIAL_ALERTS[0],
+          ],
+        }));
+        setRole('schools');
+        setSimulationRunning(true);
+        showToast('Scenario loaded: 4 absent students skipped — max fuel & CO₂ savings live.', 'success');
+        return;
+      }
+
+      if (scenarioId === 'approaching_stop') {
+        setState((prev) => ({
+          ...prev,
+          soundEnabled: prev.soundEnabled,
+          bg3dEnabled: prev.bg3dEnabled,
+          routes: INITIAL_ROUTES.map((r) =>
+            r.id === 'r-04'
+              ? { ...r, progress: 0.24, speedKmh: 28, activeStatus: 'en_route' }
+              : { ...r }
+          ),
+          students: INITIAL_STUDENTS.map((s) =>
+            s.id === 'stu-aarav'
+              ? { ...s, attendanceStatus: 'awaiting', leaveReason: null, lastScanTime: null, lastScanMethod: null }
+              : { ...s }
+          ),
+          alerts: [INITIAL_ALERTS[0]],
+        }));
+        setSelectedChildId('stu-aarav');
+        setRole('parents');
+        setSimulationRunning(true);
+        showToast('Scenario loaded: Bus R-04 approaching Aarav’s stop — auto push ready.', 'info');
+        return;
+      }
+
+      if (scenarioId === 'accident_response') {
+        const route = INITIAL_ROUTES.find((r) => r.id === 'r-04') ?? INITIAL_ROUTES[0];
+        const accidentAlert = {
+          id: `al-drill-${Date.now()}`,
+          type: 'accident',
+          routeId: route.id,
+          routeCode: route.code,
+          vehicleNumber: route.vehicleNumber,
+          title: `Accident Alert · ${route.code}`,
+          message: 'Minor collision reported near Pashan Link junction. Bus paused; all students reported safe inside cabin.',
+          locationLabel: 'Pashan Link Rd, Baner',
+          lat: 18.5432,
+          lng: 73.7901,
+          severity: 'critical',
+          reportedBy: 'Mahesh Patil (R-04)',
+          timestamp: ts,
+          status: 'active',
+          escalationLevel: 2,
+          acknowledgedByParent: false,
+          escalationTimeline: createInitialAlertTimeline({
+            type: 'accident',
+            reportedBy: 'Mahesh Patil (R-04)',
+            locationLabel: 'Pashan Link Rd, Baner',
+            timestamp: ts,
+          }),
+        };
+
+        setState((prev) => ({
+          ...prev,
+          soundEnabled: prev.soundEnabled,
+          bg3dEnabled: prev.bg3dEnabled,
+          routes: INITIAL_ROUTES.map((r) =>
+            r.id === 'r-04' ? { ...r, progress: 0.42, activeStatus: 'alert' } : { ...r }
+          ),
+          students: INITIAL_STUDENTS.map((s) => ({ ...s })),
+          alerts: [accidentAlert, ...INITIAL_ALERTS],
+        }));
+        setSelectedChildId('stu-aarav');
+        setRole('parents');
+        setSimulationRunning(true);
+        playAlertSound('accident', soundEnabledRef.current);
+        if (soundEnabledRef.current) {
+          window.setTimeout(() => {
+            if (!soundEnabledRef.current) return;
+            announceSafetyAlert({
+              type: 'accident',
+              routeCode: route.code,
+              locationLabel: 'Pashan Link Rd, Baner',
+              enabled: true,
+            });
+          }, 420);
+        }
+        showToast('Scenario loaded: Accident SOS drill active on Route R-04.', 'critical');
+      }
+    },
+    [showToast]
+  );
 
   const value = useMemo(
     () => ({
@@ -597,6 +725,8 @@ export const TransportProvider = ({ children }) => {
       acknowledgeAlert,
       resolveAlert,
       resetDemoData,
+      activeScenarioId,
+      applyPitchScenario,
     }),
     [
       state,
@@ -622,6 +752,8 @@ export const TransportProvider = ({ children }) => {
       acknowledgeAlert,
       resolveAlert,
       resetDemoData,
+      activeScenarioId,
+      applyPitchScenario,
     ]
   );
 

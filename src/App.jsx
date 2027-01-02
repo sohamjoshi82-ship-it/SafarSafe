@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { APIProvider } from '@vis.gl/react-google-maps';
-import { Box, Pause, Play, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
+import { BellRing, Box, Bus, Fuel, Pause, Play, RotateCcw, Siren, SlidersHorizontal, Volume2, VolumeX, X } from 'lucide-react';
 import { DriverView } from './components/DriverView';
 import { ForumIntroOverlay } from './components/ForumIntroOverlay';
 import { ParentView } from './components/ParentView';
@@ -19,6 +19,37 @@ const NAV_ITEMS = [
   { id: 'parents', label: 'Parents' },
   { id: 'schools', label: 'Schools' },
   { id: 'drivers', label: 'Driver' },
+];
+
+const PITCH_SCENARIOS = [
+  {
+    id: 'morning_rush',
+    label: 'Morning Pickup',
+    desc: 'Standard active fleet run across 3 routes',
+    icon: Bus,
+    tone: 'brand',
+  },
+  {
+    id: 'fuel_saver',
+    label: 'Max Fuel Savings',
+    desc: '4 absences skip detours & boost chart savings',
+    icon: Fuel,
+    tone: 'ok',
+  },
+  {
+    id: 'approaching_stop',
+    label: 'Bus Approaching',
+    desc: 'R-04 nears Aarav’s stop & auto-fires push',
+    icon: BellRing,
+    tone: 'brand',
+  },
+  {
+    id: 'accident_response',
+    label: 'Accident SOS Drill',
+    desc: 'Triggers siren, paused bus & escalation desk',
+    icon: Siren,
+    tone: 'sos',
+  },
 ];
 
 function shouldSkipIntro() {
@@ -39,6 +70,8 @@ const AppShell = () => {
     toastMessage,
     clearToast,
     resetDemoData,
+    activeScenarioId,
+    applyPitchScenario,
   } = useTransport();
 
   const [showIntro, setShowIntro] = useState(() => !shouldSkipIntro());
@@ -46,12 +79,32 @@ const AppShell = () => {
   const [introProgress, setIntroProgress] = useState(0.5);
   const [previewRole, setPreviewRole] = useState('parents');
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
+  const [showScenarios, setShowScenarios] = useState(false);
+  const scenariosRef = useRef(null);
 
   useEffect(() => {
     const handleQuotaExceeded = () => setMapsQuotaExceeded(true);
     window.addEventListener('gmp-quota-exceeded', handleQuotaExceeded);
     return () => window.removeEventListener('gmp-quota-exceeded', handleQuotaExceeded);
   }, []);
+
+  useEffect(() => {
+    if (!showScenarios) return;
+    const handleOutside = (e) => {
+      if (scenariosRef.current && !scenariosRef.current.contains(e.target)) {
+        setShowScenarios(false);
+      }
+    };
+    const handleEscape = (e) => {
+      if (e.key === 'Escape') setShowScenarios(false);
+    };
+    window.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEscape);
+    return () => {
+      window.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEscape);
+    };
+  }, [showScenarios]);
 
   const enterForum = useCallback(
     (nextRole) => {
@@ -124,13 +177,13 @@ const AppShell = () => {
       {!showIntro && (
         <>
       <header className="sticky top-0 z-30 bg-[#111416]/94 border-b border-[#2C3237] shadow-md">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+        <div className="max-w-[1360px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-8">
           <button
             type="button"
             onClick={() => {
               if (role !== 'parents') enterForum('parents');
             }}
-            className="font-display text-3xl font-extrabold tracking-wide uppercase text-[#FFD21F] whitespace-nowrap shrink-0 leading-none"
+            className="font-display text-2xl sm:text-3xl font-extrabold tracking-wide uppercase text-[#FFD21F] whitespace-nowrap shrink-0 leading-none"
           >
             Track<span className="text-[#F5F5F2]">IT</span>
           </button>
@@ -159,6 +212,87 @@ const AppShell = () => {
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
+            <div className="relative" ref={scenariosRef}>
+              <button
+                type="button"
+                onClick={() => setShowScenarios((prev) => !prev)}
+                aria-expanded={showScenarios}
+                aria-haspopup="menu"
+                aria-label="Open demo pitch scenarios"
+                className={`font-mono inline-flex items-center justify-center gap-1.5 px-2.5 h-[38px] rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap ${
+                  showScenarios
+                    ? 'bg-[#252A2E] text-[#FFD21F] border-[#FFD21F]'
+                    : 'bg-[#1B1F22] text-[#F5F5F2] border-[#2C3237] hover:border-[#FFD21F]/60 hover:text-[#FFD21F]'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline">Scenarios</span>
+              </button>
+
+              {showScenarios && (
+                <div
+                  role="menu"
+                  aria-label="One-click pitch scenarios"
+                  className="absolute right-0 mt-2 w-72 rounded-xl bg-[#111416] border border-[#2C3237] shadow-2xl p-2 z-50 space-y-1"
+                >
+                  <div className="px-2.5 pt-1.5 pb-1 flex items-center justify-between border-b border-[#2C3237]">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#9A9FA3]">
+                      Pitch Scenario Presets
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowScenarios(false)}
+                      aria-label="Close scenarios menu"
+                      className="text-[#9A9FA3] hover:text-[#F5F5F2]"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  {PITCH_SCENARIOS.map((sc) => {
+                    const Icon = sc.icon;
+                    const active = activeScenarioId === sc.id;
+                    const iconTone =
+                      sc.tone === 'sos'
+                        ? 'text-[#F04444]'
+                        : sc.tone === 'ok'
+                          ? 'text-[#4ADE80]'
+                          : 'text-[#FFD21F]';
+                    return (
+                      <button
+                        key={sc.id}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          applyPitchScenario(sc.id);
+                          setShowScenarios(false);
+                        }}
+                        className={`w-full flex items-start gap-2.5 px-2.5 py-2 rounded-lg text-left border transition-colors ${
+                          active
+                            ? 'bg-[#252A2E] border-[#FFD21F]/60'
+                            : 'bg-transparent border-transparent hover:bg-[#1B1F22] hover:border-[#2C3237]'
+                        }`}
+                      >
+                        <Icon className={`w-4 h-4 shrink-0 mt-0.5 ${iconTone}`} />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-mono text-[11px] font-bold uppercase tracking-wide text-[#F5F5F2]">
+                              {sc.label}
+                            </span>
+                            {active && (
+                              <span className="font-mono text-[9px] font-bold uppercase text-[#FFD21F]">
+                                active
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[11px] text-[#9A9FA3] leading-snug mt-0.5">{sc.desc}</div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
             <button
               type="button"
               onClick={toggleBg3d}
@@ -192,7 +326,7 @@ const AppShell = () => {
               type="button"
               onClick={() => setSimulationRunning(!simulationRunning)}
               aria-pressed={simulationRunning}
-              className="font-mono inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-[#080A0C] bg-[#FFD21F] hover:bg-[#E6BC10] rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[38px]"
+              className="font-mono inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 text-xs font-bold text-[#080A0C] bg-[#FFD21F] hover:bg-[#E6BC10] rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[38px]"
             >
               {simulationRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
               {simulationRunning ? 'Pause Live' : 'Resume Live'}

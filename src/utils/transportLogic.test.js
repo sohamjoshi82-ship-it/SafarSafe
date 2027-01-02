@@ -16,6 +16,9 @@ import {
   buildAttendanceRosterCsv,
   buildScanHistoryCsv,
   buildArrivalPushPayload,
+  evaluateArrivalTrigger,
+  getNextActiveStop,
+  filterAttendanceRoster,
 } from './transportLogic.js';
 
 const sampleRoute = {
@@ -390,3 +393,70 @@ test('buildArrivalPushPayload generates expected copy and metadata for all bus a
   assert.equal(delayed.badge, 'DELAYED');
   assert.match(delayed.title, /delayed/i);
 });
+
+test('evaluateArrivalTrigger fires approaching, arrived, boarded once and resets on new loop', () => {
+  assert.deepEqual(
+    evaluateArrivalTrigger({ routeProgress: 0.03, stopProgress: 0.4, etaMinutes: 8, firedStages: ['arrived'] }),
+    { stage: null, shouldReset: true }
+  );
+
+  assert.deepEqual(
+    evaluateArrivalTrigger({ routeProgress: 0.25, stopProgress: 0.4, etaMinutes: 4, attendanceStatus: 'awaiting', firedStages: [] }),
+    { stage: 'approaching', shouldReset: false }
+  );
+
+  assert.deepEqual(
+    evaluateArrivalTrigger({ routeProgress: 0.25, stopProgress: 0.4, etaMinutes: 4, attendanceStatus: 'awaiting', firedStages: ['approaching'] }),
+    { stage: null, shouldReset: false }
+  );
+
+  assert.deepEqual(
+    evaluateArrivalTrigger({ routeProgress: 0.39, stopProgress: 0.4, etaMinutes: 1, attendanceStatus: 'awaiting', firedStages: ['approaching'] }),
+    { stage: 'arrived', shouldReset: false }
+  );
+
+  assert.deepEqual(
+    evaluateArrivalTrigger({ routeProgress: 0.42, stopProgress: 0.4, etaMinutes: 0, attendanceStatus: 'boarded', firedStages: ['approaching', 'arrived'] }),
+    { stage: 'boarded', shouldReset: false }
+  );
+
+  assert.deepEqual(
+    evaluateArrivalTrigger({ routeProgress: 0.39, stopProgress: 0.4, etaMinutes: 1, isNotGoing: true, firedStages: [] }),
+    { stage: null, shouldReset: false }
+  );
+});
+
+test('getNextActiveStop skips absent stops and attaches assigned student checklist counts', () => {
+  const students = [
+    makeStudent('a', 's1', 'boarded'),
+    makeStudent('b', 's2', 'on_leave'),
+    makeStudent('c', 's3', 'awaiting'),
+  ];
+  const opt = optimizeRouteForAttendance(sampleRoute, students);
+  const next = getNextActiveStop({ ...sampleRoute, progress: 0.1, speedKmh: 25, segmentTraffic: ['clear'] }, opt, students);
+
+  assert.ok(next);
+  assert.ok(next.skippedAhead.includes('Detour Stop'));
+  assert.equal(next.totalActiveStops, 3);
+  assert.equal(next.assignedStudents.length, 1);
+  assert.ok(next.stop.id === 's1' || next.stop.id === 's3');
+});
+
+test('filterAttendanceRoster filters accurately by search query, route, and attendance status', () => {
+  const routes = [
+    { ...sampleRoute, id: 'r-04', code: 'R-04' },
+    { ...sampleRoute, id: 'r-07', code: 'R-07' },
+  ];
+  const students = [
+    { ...makeStudent('1', 's1', 'boarded'), name: 'Aarav Sharma', routeId: 'r-04', rfidTag: 'RF-4082-014' },
+    { ...makeStudent('2', 's2', 'on_leave'), name: 'Vihaan Mehta', routeId: 'r-04', rfidTag: 'RF-4082-028' },
+    { ...makeStudent('3', 's3', 'awaiting'), name: 'Ananya Sharma', routeId: 'r-07', rfidTag: 'RF-2190-009' },
+  ];
+
+  assert.equal(filterAttendanceRoster(students, routes, { query: 'sharma' }).length, 2);
+  assert.equal(filterAttendanceRoster(students, routes, { query: '4082-028' }).length, 1);
+  assert.equal(filterAttendanceRoster(students, routes, { routeId: 'r-07' }).length, 1);
+  assert.equal(filterAttendanceRoster(students, routes, { status: 'on_leave' }).length, 1);
+  assert.equal(filterAttendanceRoster(students, routes, { query: 'sharma', routeId: 'r-04', status: 'boarded' }).length, 1);
+});
+

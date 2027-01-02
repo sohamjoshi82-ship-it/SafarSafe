@@ -685,3 +685,139 @@ export function buildArrivalPushPayload({
       };
   }
 }
+
+/**
+ * Evaluates live bus progress and student attendance to determine whether a
+ * mobile arrival push notification should auto-fire for the current trip loop.
+ */
+export function evaluateArrivalTrigger({
+  routeProgress = 0,
+  stopProgress = -1,
+  etaMinutes = 0,
+  attendanceStatus = 'awaiting',
+  isNotGoing = false,
+  firedStages = [],
+} = {}) {
+  if (routeProgress < 0.06) {
+    return { stage: null, shouldReset: true };
+  }
+  if (isNotGoing || stopProgress < 0) {
+    return { stage: null, shouldReset: false };
+  }
+
+  const fired = Array.isArray(firedStages) ? firedStages : [];
+
+  if (attendanceStatus === 'boarded' && !fired.includes('boarded')) {
+    return { stage: 'boarded', shouldReset: false };
+  }
+
+  if (
+    attendanceStatus === 'awaiting' &&
+    routeProgress >= stopProgress - 0.025 &&
+    routeProgress <= stopProgress + 0.08 &&
+    !fired.includes('arrived')
+  ) {
+    return { stage: 'arrived', shouldReset: false };
+  }
+
+  if (
+    attendanceStatus === 'awaiting' &&
+    routeProgress < stopProgress - 0.025 &&
+    etaMinutes > 0 &&
+    etaMinutes <= 5 &&
+    !fired.includes('approaching')
+  ) {
+    return { stage: 'approaching', shouldReset: false };
+  }
+
+  return { stage: null, shouldReset: false };
+}
+
+/**
+ * Returns the next active (non-skipped) stop along a route's optimized order
+ * along with its assigned students for the Driver Console boarding checklist.
+ */
+export function getNextActiveStop(route, opt, students = []) {
+  if (!route || !opt || !Array.isArray(opt.activeStops) || opt.activeStops.length === 0) {
+    return null;
+  }
+
+  const routeStudents = students.filter((s) => s.routeId === route.id);
+  const progress = Number(route.progress ?? 0);
+  const pickupMeta = (opt.stopMeta ?? [])
+    .filter((m) => m.status === 'active')
+    .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+
+  if (pickupMeta.length === 0) {
+    return null;
+  }
+
+  // Pick the first active pickup stop that the bus has not passed yet (or the final stop if past all)
+  const targetMeta =
+    pickupMeta.find((m) => m.progress >= progress - 0.03) ?? pickupMeta[pickupMeta.length - 1];
+
+  const skippedAhead = (opt.stopMeta ?? [])
+    .filter((m) => m.status === 'skipped')
+    .map((m) => m.stop.name);
+
+  const etaMinutes = computeEtaMinutes(
+    opt.optimizedDistanceKm,
+    progress,
+    targetMeta.progress,
+    route.speedKmh,
+    route.segmentTraffic ?? []
+  );
+
+  const isArrivingNow = Math.abs(targetMeta.progress - progress) <= 0.04 || etaMinutes === 0;
+  const assignedStudents = routeStudents.filter((s) => s.stopId === targetMeta.stop.id);
+  const boardedCount = assignedStudents.filter((s) => s.attendanceStatus === 'boarded' || s.attendanceStatus === 'alighted').length;
+
+  return {
+    stop: targetMeta.stop,
+    stopNumber: (targetMeta.orderIndex ?? 0) + 1,
+    totalActiveStops: opt.activeStops.length,
+    stopProgress: targetMeta.progress,
+    etaMinutes,
+    isArrivingNow,
+    assignedStudents,
+    boardedCount,
+    skippedAhead,
+    stopsRemaining: Math.max(
+      0,
+      pickupMeta.filter((m) => (m.orderIndex ?? 0) > (targetMeta.orderIndex ?? 0)).length
+    ),
+  };
+}
+
+/**
+ * Filters the school attendance roster by search query, route ID, and status.
+ */
+export function filterAttendanceRoster(students = [], routes = [], { query = '', routeId = 'all', status = 'all' } = {}) {
+  const routeById = Object.fromEntries(routes.map((r) => [r.id, r]));
+  const needle = String(query || '').trim().toLowerCase();
+
+  return students.filter((stu) => {
+    if (routeId !== 'all' && stu.routeId !== routeId) return false;
+    if (status !== 'all' && stu.attendanceStatus !== status) return false;
+
+    if (!needle) return true;
+    const route = routeById[stu.routeId];
+    const stop = route?.stops?.find((st) => st.id === stu.stopId);
+    const haystack = [
+      stu.name,
+      `${stu.grade}-${stu.section}`,
+      stu.rfidTag,
+      stu.biometricId,
+      route?.code,
+      stop?.name,
+      stop?.area,
+      stu.leaveReason,
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+
+    return haystack.includes(needle);
+  });
+}
+
